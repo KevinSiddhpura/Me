@@ -61,7 +61,7 @@ const Hero = ({ data, socialData }) => {
           </a>
           <a
             className="st-social-btn"
-            href="https://discord.com/users/730615970074329142"
+            href="https://discord.com/users/528627987667615755"
           >
             <span className="st-social-icon">
               <Icon icon={`fa6-brands:discord`} />
