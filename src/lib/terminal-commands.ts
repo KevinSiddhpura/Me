@@ -189,7 +189,7 @@ export const ABOUT_TEXT = `
 
 📍  From Rajkot, Gujarat, India 🇮🇳
 📧  siddhpurakevin@gmail.com
-🌐  kevinsidd.dev
+🌐  sh.kevinsidd.dev
 
 A random Node.js guy in this world of blunder. I love building
 things and get a unique satisfaction watching them actually work.
@@ -249,7 +249,7 @@ export const CONTACT_TEXT = `
 📧 Email         siddhpurakevin@gmail.com
 🔗 GitHub        github.com/KevinSiddhpura
 💼 LinkedIn      linkedin.com/in/kevinsiddhpura
-🌐 Website       kevinsidd.dev
+🌐 Website       sh.kevinsidd.dev
 💬 Discord       kevinsidd.dev/dc
 📸 Instagram     @siddhpura.kevin
 
