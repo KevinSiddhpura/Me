@@ -1,0 +1,141 @@
+"use client";
+
+import { useRef, useMemo, useEffect } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { Line } from "@react-three/drei";
+import * as THREE from "three";
+
+// Suppress THREE.Clock deprecation (R3F internal use)
+if (typeof window !== "undefined") {
+  const origWarn = console.warn;
+  console.warn = (...args: unknown[]) => {
+    if (typeof args[0] === "string" && args[0].includes("THREE.Clock")) return;
+    origWarn.apply(console, args);
+  };
+}
+
+function ParticleField() {
+  const meshRef = useRef<THREE.Points>(null);
+  const count = 800;
+
+  const geometry = useMemo(() => {
+    const geo = new THREE.BufferGeometry();
+    const pos = new Float32Array(count * 3);
+    const col = new Float32Array(count * 3);
+
+    for (let i = 0; i < count; i++) {
+      pos[i * 3] = (Math.random() - 0.5) * 20;
+      pos[i * 3 + 1] = (Math.random() - 0.5) * 12;
+      pos[i * 3 + 2] = (Math.random() - 0.5) * 8;
+
+      const colorChoice = Math.random();
+      if (colorChoice < 0.4) {
+        col[i * 3] = 0.25;
+        col[i * 3 + 1] = 0.73;
+        col[i * 3 + 2] = 0.31;
+      } else if (colorChoice < 0.7) {
+        col[i * 3] = 0.35;
+        col[i * 3 + 1] = 0.44;
+        col[i * 3 + 2] = 0.93;
+      } else if (colorChoice < 0.9) {
+        col[i * 3] = 0.64;
+        col[i * 3 + 1] = 0.44;
+        col[i * 3 + 2] = 0.97;
+      } else {
+        col[i * 3] = 0.55;
+        col[i * 3 + 1] = 0.58;
+        col[i * 3 + 2] = 0.63;
+      }
+    }
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    return geo;
+  }, []);
+
+  useFrame((state) => {
+    if (meshRef.current) {
+      const t = state.clock.getElapsedTime();
+      meshRef.current.rotation.y = t * 0.03;
+      meshRef.current.rotation.x = Math.sin(t * 0.1) * 0.05;
+    }
+  });
+
+  return (
+    <points ref={meshRef} geometry={geometry}>
+      <pointsMaterial
+        size={0.03}
+        vertexColors
+        transparent
+        opacity={0.7}
+        blending={THREE.AdditiveBlending}
+        depthWrite={false}
+      />
+    </points>
+  );
+}
+
+function GridLines() {
+  const gridRef = useRef<THREE.Group>(null);
+
+  useFrame((state) => {
+    if (gridRef.current) {
+      const t = state.clock.getElapsedTime();
+      gridRef.current.position.z = (t * 0.15) % 2;
+    }
+  });
+
+  const linePoints = useMemo(() => {
+    const points: [number, number, number][][] = [];
+    for (let i = -10; i <= 10; i++) {
+      points.push([
+        [i, -6, 0],
+        [i, 6, 0],
+      ]);
+    }
+    for (let j = -6; j <= 6; j++) {
+      points.push([
+        [-10, j, 0],
+        [10, j, 0],
+      ]);
+    }
+    return points;
+  }, []);
+
+  return (
+    <group ref={gridRef}>
+      {linePoints.map((pts, i) => (
+        <Line
+          key={i}
+          points={pts}
+          color="#1a2332"
+          transparent
+          opacity={0.4}
+          lineWidth={0.5}
+        />
+      ))}
+    </group>
+  );
+}
+
+export default function ThreeBackground() {
+  return (
+    <div className="fixed inset-0 -z-10">
+      <Canvas
+        camera={{ position: [0, 0, 6], fov: 60 }}
+        dpr={[1, 1.5]}
+        gl={{
+          antialias: true,
+          alpha: true,
+          powerPreference: "high-performance",
+        }}
+        style={{ background: "transparent" }}
+      >
+        <ambientLight intensity={0.1} />
+        <ParticleField />
+        <GridLines />
+      </Canvas>
+      {/* Gradient overlay for depth */}
+      <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-transparent to-background/90 pointer-events-none" />
+    </div>
+  );
+}
