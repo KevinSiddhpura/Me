@@ -10,6 +10,8 @@ export type TerminalLine = {
   content: string | CommandOutput[];
   prompt?: string;
   projectsButtons?: { page: number; totalPages: number };
+  mobileOnly?: boolean;
+  desktopOnly?: boolean;
 };
 
 export type Project = {
@@ -97,38 +99,44 @@ export function formatProjectsOutput(projects: Project[], page: number) {
     return `\n  No repositories found. Check github.com/${GITHUB_USERNAME}\n`;
   }
 
-  let header = `\n╔══════════════════════════════════════════════════════════╗\n`;
-  header += `║              PROJECTS  (page ${currentPage}/${totalPages})                          ║\n`;
-  header += `╚══════════════════════════════════════════════════════════╝\n\n`;
+  const pageLabel = `PROJECTS  (${currentPage}/${totalPages})`;
+  const padded = pageLabel.padEnd(24).slice(0, 24);
+  let header = `\n╔══════════════════════════╗\n`;
+  header += `║ ${padded} ║\n`;
+  header += `╚══════════════════════════╝\n\n`;
 
   const projectCards = pageProjects
-    .map(
-      (p) =>
-        `┌─ ${p.name} ─────────────────────────────────────────────\n` +
+    .map((p) => {
+      const nameSlice = p.name.slice(0, 22);
+      const dashes = "─".repeat(Math.max(1, 34 - nameSlice.length));
+      return (
+        `┌─ ${nameSlice} ${dashes}\n` +
         `│  ${p.language}  ·  ★ ${p.stars ?? 0}\n` +
         `│\n` +
         `│  ${p.description}\n` +
         `│\n` +
-        `│  Topics: ${p.tech.length ? p.tech.join(" · ") : "none"}\n` +
+        `│  Topics: ${p.tech.length ? p.tech.join(", ") : "none"}\n` +
         `│  🔗 ${p.github}\n` +
-        `└──────────────────────────────────────────────────────────`
-    )
+        `└${"─".repeat(37)}`
+      );
+    })
     .join("\n\n");
 
   let nav = "";
   if (totalPages > 1) {
-    nav += `\n\n  Page ${currentPage} of ${totalPages}  —  use the buttons below to navigate`;
+    nav += `\n\n  Page ${currentPage} of ${totalPages}  —  use buttons below`;
   }
 
   return header + projectCards + nav;
 }
 
 export const PROMPT = "guest@kevin-portfolio:~$";
+export const PROMPT_SHORT = "$";
 
 export const WELCOME_MESSAGE = `
-╭──────────────────────────────────────────────────────────╮
+╭──────────────────────────────────╮
 │  ◉ ◎ ○   $ ~/KevinSiddhpura
-├──────────────────────────────────────────────────────────╯
+├──────────────────────────────────╯
 │  Kevin Codes  (kwin-codes-1.1)
 │  ✓ cwd: ~/KevinSiddhpura
 ╰─
@@ -153,6 +161,16 @@ export const BANNER_TEXT = `
 ║     📍 Rajkot, India  |  📧 siddhpurakevin@gmail.com
 ║     🐙 github.com/KevinSiddhpura
 ╚══════════════════════════════════════════════════════════╝
+`;
+
+export const BANNER_TEXT_SM = `
+╭──────────────────────────────────╮
+│  ▶ KEVIN SIDDHPURA
+│
+│  Dev · Builder · Creator
+│  📍 Rajkot, India
+│  🐙 github.com/KevinSiddhpura
+╰──────────────────────────────────╯
 `;
 
 export const HELP_TEXT = `
@@ -181,9 +199,9 @@ Use the navbar above to quickly navigate sections!
 `;
 
 export const ABOUT_TEXT = `
-╔══════════════════════════════════════════════════════════╗
-║                     ABOUT ME
-╚══════════════════════════════════════════════════════════╝
+╔══════════════════════════╗
+║         ABOUT ME         ║
+╚══════════════════════════╝
 
 👋 Hi! I'm Kevin Siddhpura
 
@@ -191,16 +209,16 @@ export const ABOUT_TEXT = `
 📧  siddhpurakevin@gmail.com
 🌐  sh.kevinsidd.dev
 
-A random Node.js guy in this world of blunder. I love building
-things and get a unique satisfaction watching them actually work.
-One commit at a time.
+A random Node.js guy in this world of blunder. I love
+building things and get a unique satisfaction watching
+them actually work. One commit at a time.
 
 🔭 Currently focusing on:
   • AI-assisted development workflows
   • Prompt engineering & tool use
   • Shipping faster without cutting corners
 
-🏆 GitHub Achievements: YOLO · Pull Shark · Quickdraw
+🏆 YOLO, Pull Shark, Quickdraw
 📊 120+ contributions in the last year
 
 "learning to move faster with AI — not just using it,
@@ -208,9 +226,9 @@ One commit at a time.
 `;
 
 export const SKILLS_TEXT = `
-╔══════════════════════════════════════════════════════════╗
-║                     SKILLS
-╚══════════════════════════════════════════════════════════╝
+╔══════════════════════════╗
+║          SKILLS          ║
+╚══════════════════════════╝
 
 Languages:
   TypeScript    ████████████████░░░░  Expert
@@ -242,9 +260,9 @@ Also experienced with:
 `;
 
 export const CONTACT_TEXT = `
-╔══════════════════════════════════════════════════════════╗
-║                     CONTACT
-╚══════════════════════════════════════════════════════════╝
+╔══════════════════════════╗
+║         CONTACT          ║
+╚══════════════════════════╝
 
 📧 Email         siddhpurakevin@gmail.com
 🔗 GitHub        github.com/KevinSiddhpura
@@ -262,18 +280,18 @@ Type 'github' or 'linkedin' to open profiles in a new tab.
 `;
 
 export const NEOFETCH_OUTPUT = `
-      ............        guest@kevin-portfolio
-   .;::::::::::::::::;.    -----------------------------
-  ';:::::::::::::::::::'   OS: Web Developer v26.04
-  ';:::::::::::::::::::'   Shell: Portfolio Terminal v2.0
-  ';:::::::::::::::::::'   Uptime: 21 years
-  ';:::::::::::::::::::'   Packages: Node.js, React, Next.js
-   ';::::::::::::::::;'    DE: Tailwind CSS + shadcn/ui
-     ';::::::::::::;'      WM: Framer Motion
-        ''::::::::'        Terminal: Custom xterm-256color
-           ''''
-                            Location: Rajkot, Gujarat, India
-                            GitHub: 120+ contributions/year
+guest@kevin-portfolio
+─────────────────────
+OS:       Web Developer v26.04
+Shell:    Portfolio Terminal v2.0
+Uptime:   21 years
+Packages: Node.js · React · Next.js
+DE:       Tailwind CSS + shadcn/ui
+WM:       Framer Motion
+Terminal: xterm-256color
+
+Location: Rajkot, Gujarat, India
+GitHub:   120+ contributions/year
 `;
 
 export const COMMANDS: Record<string, string> = {
