@@ -9,7 +9,7 @@ type NavbarProps = {
   onCommand: (cmd: string) => void;
 };
 
-export default function Navbar({ onCommand }: NavbarProps) {
+const Navbar = React.memo(function Navbar({ onCommand }: NavbarProps) {
   return (
     <motion.nav
       initial={{ opacity: 0, y: -20 }}
@@ -18,15 +18,16 @@ export default function Navbar({ onCommand }: NavbarProps) {
       className="fixed top-0 left-0 right-0 z-50"
     >
       <div className="mx-2 sm:mx-4 mt-2 sm:mt-3">
-        <div className="max-w-4xl mx-auto bg-[#0d1117]/90 backdrop-blur-md border border-[#30363d] rounded-lg px-2.5 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between shadow-lg shadow-black/30 gap-1">
+        <div className="max-w-4xl mx-auto bg-[#0d1117]/90 backdrop-blur-md border border-[#30363d] rounded-lg px-2.5 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between shadow-lg shadow-black/30 gap-1 overflow-hidden">
           {/* Left: Logo / Name */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0 min-w-0">
             <div className="flex items-center gap-1 sm:gap-1.5">
               <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#3fb950] animate-pulse" />
               <TerminalIcon size={14} className="text-[#3fb950] hidden sm:block" />
             </div>
             <span className="text-[#c9d1d9] font-semibold text-xs sm:text-sm tracking-tight whitespace-nowrap">
-              Kevin<span className="text-[#58a6ff]">Siddhpura</span>
+              <span className="sm:hidden">K<span className="text-[#58a6ff]">S</span></span>
+              <span className="hidden sm:inline">Kevin<span className="text-[#58a6ff]">Siddhpura</span></span>
             </span>
           </div>
 
@@ -45,14 +46,14 @@ export default function Navbar({ onCommand }: NavbarProps) {
           </div>
 
           {/* Right: Social Links */}
-          <div className="flex items-center gap-0.5 shrink-0">
+          <div className="flex items-center gap-0.5 shrink-0 min-w-0">
             {/* Mobile nav items (compact) */}
-            <div className="flex sm:hidden items-center gap-0">
+            <div className="flex sm:hidden items-center gap-0 overflow-hidden">
               {NAV_ITEMS.slice(0, 4).map((item) => (
                 <button
                   key={item.command}
                   onClick={() => onCommand(item.command)}
-                  className="px-1.5 py-1 text-[11px] text-[#8b949e] hover:text-[#c9d1d9] hover:bg-[#21262d] rounded transition-all duration-150 font-medium"
+                  className="px-1 py-1 text-[10px] text-[#8b949e] hover:text-[#c9d1d9] hover:bg-[#21262d] rounded transition-all duration-150 font-medium whitespace-nowrap"
                 >
                   {item.label}
                 </button>
@@ -80,4 +81,6 @@ export default function Navbar({ onCommand }: NavbarProps) {
       </div>
     </motion.nav>
   );
-}
+});
+
+export default Navbar;

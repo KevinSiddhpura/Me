@@ -3,19 +3,9 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import { useTerminal } from "@/context/TerminalContext";
-import { PROMPT, AUTOCOMPLETE_COMMANDS } from "@/lib/terminal-commands";
+import { PROMPT, PROMPT_SHORT, AUTOCOMPLETE_COMMANDS } from "@/lib/terminal-commands";
 import { Card } from "@/components/ui/card";
 import { Terminal as TerminalIcon, ChevronLeft, ChevronRight } from "lucide-react";
-
-const TERMINAL_COLORS = {
-  green: "text-[#3fb950]",
-  cyan: "text-[#58a6ff]",
-  yellow: "text-[#d29922]",
-  red: "text-[#f85149]",
-  purple: "text-[#a371f7]",
-  muted: "text-[#8b949e]",
-  white: "text-[#c9d1d9]",
-};
 
 function LinkifyText({ text }: { text: string }) {
   // Match full URLs (https://...) and bare domains like github.com/User/Repo
@@ -55,18 +45,34 @@ function LinkifyText({ text }: { text: string }) {
 function parseOutput(content: string): React.ReactNode {
   const lines = content.split("\n");
   return lines.map((line, i) => {
-    // Box drawing chars (headers)
-    if (line.startsWith("╔") || line.startsWith("╚") || line.startsWith("║") || line.startsWith("╰") || line.startsWith("╭")) {
+    // Pure box-drawing border lines (╔═══╗ / ╚═══╝ style) — may contain long runs of ═
+    if (line.startsWith("╔") || line.startsWith("╚")) {
+      return (
+        <div key={i} className="overflow-x-auto whitespace-nowrap text-[#a371f7]">
+          {line}
+        </div>
+      );
+    }
+    // Box content lines and corner chars
+    if (line.startsWith("║") || line.startsWith("╰") || line.startsWith("╭") || line.startsWith("├")) {
       return (
         <div key={i} className="text-[#a371f7]">
           <LinkifyText text={line} />
         </div>
       );
     }
-    // Card-style borders
-    if (line.startsWith("┌") || line.startsWith("└") || line.startsWith("├") || line.startsWith("│")) {
+    // Card border-only lines (┌ / └ — may contain long runs of ─)
+    if (line.startsWith("┌") || line.startsWith("└")) {
       return (
-        <div key={i} className="text-[#8b949e]">
+        <div key={i} className="overflow-x-auto whitespace-nowrap text-[#8b949e]">
+          {line}
+        </div>
+      );
+    }
+    // Card content lines
+    if (line.startsWith("│")) {
+      return (
+        <div key={i} className="text-[#8b949e] break-all">
           <LinkifyText text={line} />
         </div>
       );
@@ -74,7 +80,7 @@ function parseOutput(content: string): React.ReactNode {
     // URL/link lines
     if (line.includes("https://") || line.includes("github.com") || line.includes("linkedin.com")) {
       return (
-        <div key={i} className="text-[#58a6ff]">
+        <div key={i} className="text-[#58a6ff] break-all">
           <LinkifyText text={line} />
         </div>
       );
@@ -82,7 +88,7 @@ function parseOutput(content: string): React.ReactNode {
     // Contact items
     if (line.startsWith("📧") || line.startsWith("💬") || line.startsWith("📸") || line.startsWith("🌐")) {
       return (
-        <div key={i} className="text-[#d29922]">
+        <div key={i} className="text-[#d29922] break-all">
           <LinkifyText text={line} />
         </div>
       );
@@ -90,23 +96,23 @@ function parseOutput(content: string): React.ReactNode {
     // LinkedIn/GitHub contact
     if (line.startsWith("🔗") || line.startsWith("💼")) {
       return (
-        <div key={i} className="text-[#58a6ff]">
+        <div key={i} className="text-[#58a6ff] break-all">
           <LinkifyText text={line} />
         </div>
       );
     }
-    // Skill bars
-    if (line.includes("████")) {
+    // Skill bars — preserve spacing via whitespace-pre, scroll horizontally if too wide
+    if (line.includes("████") || line.includes("░░░░")) {
       return (
-        <div key={i} className="whitespace-pre text-[#3fb950]">
-          {line}
+        <div key={i} className="overflow-x-auto">
+          <div className="whitespace-pre text-[#3fb950]">{line}</div>
         </div>
       );
     }
     // Separator lines
-    if (line.startsWith("━━━") || line.startsWith("───") || line.startsWith("──")) {
+    if (line.startsWith("━━━") || line.startsWith("───") || line.startsWith("──") || line.startsWith("─────")) {
       return (
-        <div key={i} className="text-[#484f58]">
+        <div key={i} className="overflow-x-auto whitespace-nowrap text-[#484f58]">
           {line}
         </div>
       );
@@ -207,12 +213,12 @@ export default function Terminal() {
   const inContact = interactiveMode === "contact";
 
   return (
-    <div className="flex items-center justify-center min-h-screen pt-12 sm:pt-16 pb-14 sm:pb-16 p-1.5 sm:p-4" onClick={focusInput}>
+    <div className="flex flex-col items-center px-1.5 sm:px-4 pt-[84px] sm:pt-24 pb-[76px] sm:pb-24 min-h-screen" onClick={focusInput}>
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
-        className="w-full max-w-4xl h-[calc(100vh-7rem)] sm:h-[80vh]"
+        className="w-full max-w-4xl h-[calc(100vh-10rem)] sm:h-[calc(100vh-12rem)]"
       >
         <Card className="h-full flex flex-col bg-[#0d1117]/95 backdrop-blur-md border-[#30363d] shadow-2xl shadow-black/50 overflow-hidden">
           {/* Terminal Header */}
@@ -235,9 +241,12 @@ export default function Terminal() {
 
           {/* Terminal Body */}
           <div ref={scrollRef} className="flex-1 p-2.5 sm:p-4 overflow-y-auto overflow-x-hidden">
-            <div className="font-mono text-xs sm:text-sm leading-relaxed break-words">
+            <div className="font-mono terminal-body-text text-xs sm:text-sm leading-relaxed break-words">
               {lines.map((line) => (
-                <div key={line.id} className="animate-fade-in">
+                <div
+                  key={line.id}
+                  className={`animate-fade-in${line.mobileOnly ? " sm:hidden" : line.desktopOnly ? " hidden sm:block" : ""}`}
+                >
                   {line.type === "input" ? (
                     <div className="text-[#3fb950]">
                       <span className="text-[#58a6ff]">{PROMPT}</span>{" "}
@@ -287,7 +296,12 @@ export default function Terminal() {
               {/* Current Input Line */}
               <div className="flex items-center mt-1">
                 <span className="text-[#58a6ff] mr-1.5 sm:mr-2 whitespace-nowrap text-xs sm:text-sm">
-                  {inContact ? "msg>" : PROMPT}
+                  {inContact ? "msg>" : (
+                    <>
+                      <span className="hidden sm:inline">{PROMPT}</span>
+                      <span className="sm:hidden">{PROMPT_SHORT}</span>
+                    </>
+                  )}
                 </span>
                 <div className="relative flex-1 min-w-0">
                   <input

@@ -135,3 +135,10 @@
 .animate-fade-in {
   animation: fadeInUp 0.25s ease-out;
 }
+
+@media (max-width: 380px) {
+  .terminal-body-text {
+    font-size: clamp(10px, 2.8vw, 12px);
+    line-height: 1.45;
+  }
+}

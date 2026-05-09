@@ -2,9 +2,9 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import { GitBranch, ExternalLink, Heart } from "lucide-react";
+import { GitBranch, ExternalLink } from "lucide-react";
 
-export default function Footer() {
+const Footer = React.memo(function Footer() {
   return (
     <motion.footer
       initial={{ opacity: 0, y: 10 }}
@@ -16,12 +16,10 @@ export default function Footer() {
         <div className="max-w-4xl mx-auto bg-[#0d1117]/85 backdrop-blur-md border border-[#30363d] rounded-lg px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between text-[11px] sm:text-xs shadow-lg shadow-black/20">
           {/* Left */}
           <div className="flex items-center gap-2 sm:gap-3 text-[#8b949e]">
-            <span className="hidden sm:inline">
-              © 2026 Kevin Siddhpura
-            </span>
+            <span className="hidden sm:inline">© 2026 Kevin Siddhpura</span>
             <span className="sm:hidden">© 2026 Kevin</span>
-            <span className="text-[#30363d]">|</span>
-            <span>Rajkot, India</span>
+            <span className="text-[#30363d] hidden sm:inline">|</span>
+            <span className="hidden sm:inline">Rajkot, India</span>
           </div>
 
           {/* Center - build info */}
@@ -39,7 +37,7 @@ export default function Footer() {
               className="flex items-center gap-1 text-[#8b949e] hover:text-[#c9d1d9] transition-colors"
             >
               <GitBranch size={12} className="sm:w-3.5 sm:h-3.5" />
-              <span className="hidden sm:inline">GitHub</span>
+              <span>GitHub</span>
             </a>
             <a
               href="https://www.linkedin.com/in/kevinsiddhpura/"
@@ -48,7 +46,7 @@ export default function Footer() {
               className="flex items-center gap-1 text-[#8b949e] hover:text-[#c9d1d9] transition-colors"
             >
               <ExternalLink size={12} className="sm:w-3.5 sm:h-3.5" />
-              <span className="hidden sm:inline">LinkedIn</span>
+              <span>LinkedIn</span>
             </a>
             <span className="text-[#30363d] hidden sm:inline">|</span>
           </div>
@@ -56,4 +54,6 @@ export default function Footer() {
       </div>
     </motion.footer>
   );
-}
+});
+
+export default Footer;

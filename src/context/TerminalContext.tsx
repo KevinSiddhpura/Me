@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useReducer, useCallback, useRef, useState } from "react";
-import { TerminalLine, PROMPT, WELCOME_MESSAGE, HELP_TEXT, ABOUT_TEXT, SKILLS_TEXT, CONTACT_TEXT, NEOFETCH_OUTPUT, BANNER_TEXT, formatProjectsOutput, getProjectsPage, fetchGithubProjects, Project } from "@/lib/terminal-commands";
+import { TerminalLine, PROMPT, WELCOME_MESSAGE, HELP_TEXT, ABOUT_TEXT, SKILLS_TEXT, CONTACT_TEXT, NEOFETCH_OUTPUT, BANNER_TEXT, BANNER_TEXT_SM, formatProjectsOutput, getProjectsPage, fetchGithubProjects, Project } from "@/lib/terminal-commands";
 
 export type ProjectsButtons = { page: number; totalPages: number };
 
@@ -194,7 +194,14 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
         case "clear": dispatch({ type: "CLEAR" }); return;
         case "whoami": outputContent = "guest@kevin-portfolio — Kevin Siddhpura, Developer from Rajkot, India"; break;
         case "date": outputContent = new Date().toString(); break;
-        case "banner": outputContent = BANNER_TEXT; break;
+        case "banner":
+          newLines.push(
+            { id: `bm-${Date.now()}`, type: "output", content: BANNER_TEXT_SM, mobileOnly: true },
+            { id: `bd-${Date.now()}`, type: "output", content: BANNER_TEXT, desktopOnly: true }
+          );
+          addLines(newLines);
+          scrollToBottom();
+          return;
         case "ls": outputContent = "about.txt  skills.txt  projects.txt  contact.txt  README.md"; break;
         case "pwd": outputContent = "/home/guest/portfolio"; break;
         case "echo": outputContent = args.slice(1).join(" ") || "echo: nothing to echo"; break;
