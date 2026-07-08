@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { NAV_ITEMS } from "@/lib/terminal-commands";
+import { NAV_ITEMS } from "@/lib/terminal-content";
 import { useTerminal } from "@/context/TerminalContext";
 import { Terminal as TerminalIcon, ExternalLink } from "lucide-react";
 

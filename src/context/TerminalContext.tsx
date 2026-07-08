@@ -1,7 +1,9 @@
 "use client";
 
 import React, { createContext, useContext, useReducer, useCallback, useRef, useState } from "react";
-import { TerminalLine, PROMPT, WELCOME_MESSAGE, HELP_TEXT, ABOUT_TEXT, SKILLS_TEXT, CONTACT_TEXT, NEOFETCH_OUTPUT, BANNER_TEXT, BANNER_TEXT_SM, formatProjectsOutput, getProjectsPage, fetchGithubProjects, Project } from "@/lib/terminal-commands";
+import { TerminalLine } from "@/lib/terminal-commands";
+import { PROMPT, WELCOME_MESSAGE, HELP_TEXT, ABOUT_TEXT, SKILLS_TEXT, CONTACT_TEXT, NEOFETCH_OUTPUT, BANNER_TEXT, BANNER_TEXT_SM } from "@/lib/terminal-content";
+import { formatProjectsOutput, getProjectsPage, fetchGithubProjects, Project } from "@/lib/terminal-commands";
 
 export type ProjectsButtons = { page: number; totalPages: number };
 
