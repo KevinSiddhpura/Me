@@ -20,9 +20,6 @@ const TABS: { id: PanelId; label: string; icon: React.ReactNode }[] = [
   { id: "contact", label: "Contact", icon: <Radio size={13} /> },
 ];
 
-// Mirrors Tailwind's `lg` breakpoint so exactly one layout branch mounts —
-// CSS-only hidden/visible toggling would keep both branches (including two
-// Terminal + two ProjectsPanel instances) mounted at once.
 function subscribeToDesktopQuery(callback: () => void) {
   const mql = window.matchMedia(DESKTOP_QUERY);
   mql.addEventListener("change", callback);

@@ -7,9 +7,6 @@ import { Radio, X } from "lucide-react";
 
 type SendStep = { delay: number; text: string };
 
-// Cosmetic only — there's no backend/email service wired up, so nothing is
-// actually transmitted. This mirrors the same fake progress sequence the
-// old in-terminal contact flow used, just rendered in the modal instead.
 const SEND_STEPS: SendStep[] = [
   { delay: 0, text: "[░░░░░░░░░░░░░░░░░░░░] 0%  Connecting..." },
   { delay: 400, text: "[██░░░░░░░░░░░░░░░░░░] 10%  Encrypting..." },
