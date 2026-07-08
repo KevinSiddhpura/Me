@@ -5,21 +5,28 @@ import { TerminalLine, PROMPT, WELCOME_MESSAGE, HELP_TEXT, ABOUT_TEXT, SKILLS_TE
 
 export type ProjectsButtons = { page: number; totalPages: number };
 
-type InteractiveMode = "normal" | "contact";
+export type PanelId = "terminal" | "about" | "skills" | "projects" | "contact";
 
 type TerminalState = {
   lines: TerminalLine[];
-  interactiveMode: InteractiveMode;
+  activePanel: PanelId;
+  booted: boolean;
+  contactModalOpen: boolean;
 };
 
 type TerminalAction =
   | { type: "ADD_LINES"; lines: TerminalLine[] }
   | { type: "CLEAR" }
-  | { type: "SET_MODE"; mode: InteractiveMode };
+  | { type: "SET_ACTIVE_PANEL"; panel: PanelId }
+  | { type: "BOOT_COMPLETE" }
+  | { type: "OPEN_CONTACT_MODAL" }
+  | { type: "CLOSE_CONTACT_MODAL" };
 
 const initialState: TerminalState = {
   lines: [{ id: "welcome", type: "error", content: WELCOME_MESSAGE }],
-  interactiveMode: "normal",
+  activePanel: "terminal",
+  booted: false,
+  contactModalOpen: false,
 };
 
 function terminalReducer(state: TerminalState, action: TerminalAction): TerminalState {
@@ -28,8 +35,14 @@ function terminalReducer(state: TerminalState, action: TerminalAction): Terminal
       return { ...state, lines: [...state.lines, ...action.lines] };
     case "CLEAR":
       return { ...state, lines: [] };
-    case "SET_MODE":
-      return { ...state, interactiveMode: action.mode };
+    case "SET_ACTIVE_PANEL":
+      return { ...state, activePanel: action.panel };
+    case "BOOT_COMPLETE":
+      return { ...state, booted: true };
+    case "OPEN_CONTACT_MODAL":
+      return { ...state, contactModalOpen: true };
+    case "CLOSE_CONTACT_MODAL":
+      return { ...state, contactModalOpen: false };
     default:
       return state;
   }
@@ -37,12 +50,16 @@ function terminalReducer(state: TerminalState, action: TerminalAction): Terminal
 
 type TerminalContextType = {
   lines: TerminalLine[];
-  interactiveMode: InteractiveMode;
+  activePanel: PanelId;
+  booted: boolean;
+  contactModalOpen: boolean;
   executeCommand: (input: string) => void;
-  setMode: (mode: InteractiveMode) => void;
+  setActivePanel: (panel: PanelId) => void;
+  completeBoot: () => void;
+  openContactModal: () => void;
+  closeContactModal: () => void;
   scrollRef: React.RefObject<HTMLDivElement | null>;
   navToProjectsPage: (page: number) => void;
-  cancelAndExecute: (cmd: string) => void;
 };
 
 const TerminalContext = createContext<TerminalContextType | null>(null);
@@ -50,17 +67,27 @@ const TerminalContext = createContext<TerminalContextType | null>(null);
 export function TerminalProvider({ children }: { children: React.ReactNode }) {
   const [state, dispatch] = useReducer(terminalReducer, initialState);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const [projectsPage, setProjectsPage] = useState(1);
+  const [, setProjectsPage] = useState(1);
   const [projects, setProjects] = useState<Project[] | null>(null);
-  const modeRef = useRef<InteractiveMode>("normal");
 
   const addLines = useCallback((lines: TerminalLine[]) => {
     dispatch({ type: "ADD_LINES", lines });
   }, []);
 
-  const setMode = useCallback((mode: InteractiveMode) => {
-    modeRef.current = mode;
-    dispatch({ type: "SET_MODE", mode });
+  const setActivePanel = useCallback((panel: PanelId) => {
+    dispatch({ type: "SET_ACTIVE_PANEL", panel });
+  }, []);
+
+  const completeBoot = useCallback(() => {
+    dispatch({ type: "BOOT_COMPLETE" });
+  }, []);
+
+  const openContactModal = useCallback(() => {
+    dispatch({ type: "OPEN_CONTACT_MODAL" });
+  }, []);
+
+  const closeContactModal = useCallback(() => {
+    dispatch({ type: "CLOSE_CONTACT_MODAL" });
   }, []);
 
   const scrollToBottom = useCallback(() => {
@@ -104,51 +131,7 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
   const executeCommand = useCallback(
     (input: string) => {
       const trimmed = input.trim();
-      const cmdLower = trimmed.toLowerCase();
 
-      // === CONTACT MODE ===
-      if (modeRef.current === "contact") {
-        if (cmdLower === "cancel" || cmdLower === "exit" || cmdLower === "quit") {
-          addLines([
-            { id: `ci-${Date.now()}`, type: "input", content: `${PROMPT} ${trimmed}` },
-            { id: `co-${Date.now()}`, type: "output", content: "✗ Message cancelled. Returning to normal mode." },
-          ]);
-          setMode("normal");
-          scrollToBottom();
-          return;
-        }
-        // Send the message
-        const msgs: TerminalLine[] = [
-          { id: `mi-${Date.now()}`, type: "input", content: `${PROMPT} ${trimmed}` },
-          { id: `mo-${Date.now()}`, type: "output", content: "[░░░░░░░░░░░░░░░░░░░░] 0%  Connecting..." },
-        ];
-        addLines(msgs);
-        scrollToBottom();
-
-        const steps = [
-          { delay: 400, text: "[██░░░░░░░░░░░░░░░░░░] 10%  Encrypting..." },
-          { delay: 800, text: "[██████░░░░░░░░░░░░░░] 30%  Sending..." },
-          { delay: 1200, text: "[████████████░░░░░░░░] 60%  Transmitting..." },
-          { delay: 1600, text: "[██████████████████░░] 90%  Delivered..." },
-        ];
-        steps.forEach(({ delay, text }) => {
-          setTimeout(() => {
-            addLines([{ id: `p-${Date.now()}-${delay}`, type: "output", content: text }]);
-            scrollToBottom();
-          }, delay);
-        });
-        setTimeout(() => {
-          addLines([
-            { id: `pd-${Date.now()}`, type: "output", content: "[████████████████████] 100%  POSTED ✓" },
-            { id: `ok-${Date.now()}`, type: "output", content: "\n✓ Message sent! Kevin will get back to you soon.\n" },
-          ]);
-          setMode("normal");
-          scrollToBottom();
-        }, 2000);
-        return;
-      }
-
-      // === NORMAL MODE ===
       const args = trimmed.split(/\s+/);
       const cmd = args[0]?.toLowerCase() || "";
 
@@ -159,13 +142,14 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
       switch (cmd) {
         case "": break;
         case "help": outputContent = HELP_TEXT; break;
-        case "about": outputContent = ABOUT_TEXT; break;
-        case "skills": outputContent = SKILLS_TEXT; break;
+        case "about": outputContent = ABOUT_TEXT; dispatch({ type: "SET_ACTIVE_PANEL", panel: "about" }); break;
+        case "skills": outputContent = SKILLS_TEXT; dispatch({ type: "SET_ACTIVE_PANEL", panel: "skills" }); break;
 
         case "projects": {
           const page = Math.max(1, parseInt(args[1]) || 1);
           const inputLine: TerminalLine = { id: `input-${Date.now()}`, type: "input", content: `${PROMPT} ${trimmed}` };
           addLines([inputLine]);
+          dispatch({ type: "SET_ACTIVE_PANEL", panel: "projects" });
           scrollToBottom();
           showProjectsPage(page);
           return;
@@ -174,10 +158,11 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
         case "contact": {
           newLines.push({
             id: `cp-${Date.now()}`, type: "output",
-            content: CONTACT_TEXT + "\n\n💬 Would you like to send me a message?\n   Type your message below, or type 'cancel' to exit:\n",
+            content: CONTACT_TEXT + "\n\n💬 Opening comms uplink...",
           });
           addLines(newLines);
-          setMode("contact");
+          dispatch({ type: "SET_ACTIVE_PANEL", panel: "contact" });
+          dispatch({ type: "OPEN_CONTACT_MODAL" });
           scrollToBottom();
           return;
         }
@@ -206,6 +191,9 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
         case "pwd": outputContent = "/home/guest/portfolio"; break;
         case "echo": outputContent = args.slice(1).join(" ") || "echo: nothing to echo"; break;
         case "sudo": outputContent = "Nice try! But I'm already root here 😎\nPermission denied: this is a sandboxed terminal."; break;
+        case "rm": outputContent = "Nice try! This terminal is read-only for a reason 😅\nNothing was deleted (or ever will be)."; break;
+        case "coffee": outputContent = "☕ Brewing...\nError 418: I'm a teapot.\n(This terminal runs on determination, not caffeine.)"; break;
+        case "42": outputContent = "The answer to life, the universe, and everything.\nUnfortunately, I still can't tell you what the question was."; break;
         default: outputContent = `bash: ${cmd}: command not found\nType 'help' for available commands.`; break;
       }
 
@@ -216,28 +204,23 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
       addLines(newLines);
       scrollToBottom();
     },
-    [addLines, setMode, scrollToBottom, showProjectsPage]
+    [addLines, scrollToBottom, showProjectsPage]
   );
-
-  const cancelAndExecute = useCallback((cmd: string) => {
-    if (modeRef.current === "contact") {
-      modeRef.current = "normal";
-      dispatch({ type: "SET_MODE", mode: "normal" });
-      addLines([{ id: `cancel-${Date.now()}`, type: "output", content: "✗ Contact message cancelled. Executing command..." }]);
-    }
-    executeCommand(cmd);
-  }, [addLines, executeCommand]);
 
   return (
     <TerminalContext.Provider
       value={{
         lines: state.lines,
-        interactiveMode: state.interactiveMode,
+        activePanel: state.activePanel,
+        booted: state.booted,
+        contactModalOpen: state.contactModalOpen,
         executeCommand,
-        setMode,
+        setActivePanel,
+        completeBoot,
+        openContactModal,
+        closeContactModal,
         scrollRef,
         navToProjectsPage,
-        cancelAndExecute,
       }}
     >
       {children}

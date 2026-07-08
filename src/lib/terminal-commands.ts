@@ -1,13 +1,9 @@
-export type CommandOutput = {
-  type: "text" | "html" | "component";
-  content: string;
-  id: string;
-};
+import { formatSkillsText, formatContactText } from "@/lib/content";
 
 export type TerminalLine = {
   id: string;
   type: "input" | "output" | "error";
-  content: string | CommandOutput[];
+  content: string;
   prompt?: string;
   projectsButtons?: { page: number; totalPages: number };
   mobileOnly?: boolean;
@@ -35,11 +31,57 @@ export type GithubRepo = {
   updated_at: string;
 };
 
+export type GithubProfileStats = {
+  publicRepos: number;
+  followers: number;
+  memberSince: number;
+};
+
+type GithubUserResponse = {
+  public_repos: number;
+  followers: number;
+  created_at: string;
+};
+
 const GITHUB_USERNAME = "KevinSiddhpura";
 const GITHUB_API = `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=30`;
+const GITHUB_PROFILE_API = `https://api.github.com/users/${GITHUB_USERNAME}`;
 
 let cachedProjects: Project[] | null = null;
 let fetchPromise: Promise<Project[]> | null = null;
+
+let cachedProfile: GithubProfileStats | null = null;
+let profileFetchPromise: Promise<GithubProfileStats | null> | null = null;
+
+// GitHub's public REST API doesn't expose contribution/commit counts
+// without an authenticated GraphQL call — this app has no server/API-key
+// infra, so only what the unauthenticated REST endpoint actually returns
+// is surfaced (public repos, followers, account age).
+export async function fetchGithubProfile(): Promise<GithubProfileStats | null> {
+  if (cachedProfile) return cachedProfile;
+  if (profileFetchPromise) return profileFetchPromise;
+
+  profileFetchPromise = (async () => {
+    try {
+      const res = await fetch(GITHUB_PROFILE_API, {
+        headers: { Accept: "application/vnd.github.v3+json" },
+      });
+      if (!res.ok) throw new Error(`GitHub API: ${res.status}`);
+      const user: GithubUserResponse = await res.json();
+
+      cachedProfile = {
+        publicRepos: user.public_repos,
+        followers: user.followers,
+        memberSince: new Date(user.created_at).getFullYear(),
+      };
+      return cachedProfile;
+    } catch {
+      return null;
+    }
+  })();
+
+  return profileFetchPromise;
+}
 
 export async function fetchGithubProjects(): Promise<Project[]> {
   if (cachedProjects) return cachedProjects;
@@ -75,11 +117,6 @@ export async function fetchGithubProjects(): Promise<Project[]> {
   })();
 
   return fetchPromise;
-}
-
-export function resetProjectCache() {
-  cachedProjects = null;
-  fetchPromise = null;
 }
 
 export const PROJECTS_PER_PAGE = 2;
@@ -177,10 +214,12 @@ export const HELP_TEXT = `
 Available commands:
 
   sudo          - Try to get superuser (good luck!)
+  rm            - Try to delete something (don't)
+  coffee        - Brew a cup ☕
+  42            - The answer to everything
   about         - Learn about me
   skills        - View my technical skills
   projects      - See my projects (paginated)
-  projects      - Go to projects
   contact       - Get my contact information
   github        - Open my GitHub profile
   linkedin      - Open my LinkedIn profile
@@ -225,59 +264,9 @@ them actually work. One commit at a time.
  but thinking with it."
 `;
 
-export const SKILLS_TEXT = `
-╔══════════════════════════╗
-║          SKILLS          ║
-╚══════════════════════════╝
+export const SKILLS_TEXT = formatSkillsText();
 
-Languages:
-  TypeScript    ████████████████░░░░  Expert
-  JavaScript    ████████████████░░░░  Expert
-  Java          ████████████░░░░░░░░  Advanced
-  SQL           ████████████░░░░░░░░  Advanced
-  Python        ████████████░░░░░░░░  Advanced
-
-Backend:
-  Node.js       ████████████████░░░░  Expert
-  Express       ████████████████░░░░  Expert
-  REST APIs     ████████████████░░░░  Expert
-
-Tools & DevOps:
-  Git/GitHub    ████████████████░░░░  Expert
-  Docker        ████████████░░░░░░░░  Advanced
-  Google Cloud  ████████████░░░░░░░░  Advanced
-  Linux         ████████████░░░░░░░░  Advanced
-
-Also experienced with:
-  MongoDB · Android App Development · Discord Bots
-
-🤖 AI & Tooling:
-  ████████████████░░░░  AI-Assisted Development
-
-  This entire portfolio was built using AI with minimal
-  prompts — from concept to deployment. Leveraging AI for
-  rapid prototyping, efficient coding, and clean architecture.
-`;
-
-export const CONTACT_TEXT = `
-╔══════════════════════════╗
-║         CONTACT          ║
-╚══════════════════════════╝
-
-📧 Email         siddhpurakevin@gmail.com
-🔗 GitHub        github.com/KevinSiddhpura
-💼 LinkedIn      linkedin.com/in/kevinsiddhpura
-🌐 Website       sh.kevinsidd.dev
-💬 Discord       kevinsidd.dev/dc
-📸 Instagram     @siddhpura.kevin
-
-📍 Based in Rajkot, Gujarat, India 🇮🇳
-
-Feel free to reach out! I'm always open to discussing
-new projects, creative ideas, or opportunities.
-
-Type 'github' or 'linkedin' to open profiles in a new tab.
-`;
+export const CONTACT_TEXT = formatContactText();
 
 export const NEOFETCH_OUTPUT = `
 guest@kevin-portfolio
@@ -287,7 +276,7 @@ Shell:    Portfolio Terminal v2.0
 Uptime:   21 years
 Packages: Node.js · React · Next.js
 DE:       Tailwind CSS + shadcn/ui
-WM:       Framer Motion
+WM:       CSS Animations
 Terminal: xterm-256color
 
 Location: Rajkot, Gujarat, India
@@ -311,6 +300,9 @@ export const COMMANDS: Record<string, string> = {
   pwd: "pwd",
   echo: "echo",
   sudo: "sudo",
+  rm: "rm",
+  coffee: "coffee",
+  "42": "42",
 };
 
 export const NAV_ITEMS = [
@@ -318,8 +310,6 @@ export const NAV_ITEMS = [
   { label: "Skills", command: "skills", icon: "⚡" },
   { label: "Projects", command: "projects", icon: "📁" },
   { label: "Contact", command: "contact", icon: "📬" },
-  { label: "GitHub", command: "github", icon: "🔗" },
-  { label: "LinkedIn", command: "linkedin", icon: "💼" },
 ];
 
 export const AUTOCOMPLETE_COMMANDS = Object.keys(COMMANDS);

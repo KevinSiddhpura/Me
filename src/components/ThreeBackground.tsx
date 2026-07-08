@@ -4,22 +4,21 @@ import { useRef, useMemo, useEffect } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Line } from "@react-three/drei";
 import * as THREE from "three";
+import { THEME_COLORS } from "@/lib/theme";
 
-// Suppress THREE.Clock deprecation (R3F internal use)
-if (typeof window !== "undefined") {
-  const origWarn = console.warn;
-  console.warn = (...args: unknown[]) => {
-    if (typeof args[0] === "string" && args[0].includes("THREE.Clock")) return;
-    origWarn.apply(console, args);
-  };
-}
+const PARTICLE_PALETTE = [
+  new THREE.Color(THEME_COLORS.primary),
+  new THREE.Color(THEME_COLORS.accent),
+  new THREE.Color(THEME_COLORS.purple),
+  new THREE.Color(THEME_COLORS.mutedForeground),
+];
 
 function ParticleField() {
   const meshRef = useRef<THREE.Points>(null);
   const count = 800;
+  const geometry = useMemo(() => new THREE.BufferGeometry(), []);
 
-  const geometry = useMemo(() => {
-    const geo = new THREE.BufferGeometry();
+  useEffect(() => {
     const pos = new Float32Array(count * 3);
     const col = new Float32Array(count * 3);
 
@@ -29,28 +28,21 @@ function ParticleField() {
       pos[i * 3 + 2] = (Math.random() - 0.5) * 8;
 
       const colorChoice = Math.random();
-      if (colorChoice < 0.4) {
-        col[i * 3] = 0.25;
-        col[i * 3 + 1] = 0.73;
-        col[i * 3 + 2] = 0.31;
-      } else if (colorChoice < 0.7) {
-        col[i * 3] = 0.35;
-        col[i * 3 + 1] = 0.44;
-        col[i * 3 + 2] = 0.93;
-      } else if (colorChoice < 0.9) {
-        col[i * 3] = 0.64;
-        col[i * 3 + 1] = 0.44;
-        col[i * 3 + 2] = 0.97;
-      } else {
-        col[i * 3] = 0.55;
-        col[i * 3 + 1] = 0.58;
-        col[i * 3 + 2] = 0.63;
-      }
+      const color =
+        colorChoice < 0.4
+          ? PARTICLE_PALETTE[0]
+          : colorChoice < 0.7
+          ? PARTICLE_PALETTE[1]
+          : colorChoice < 0.9
+          ? PARTICLE_PALETTE[2]
+          : PARTICLE_PALETTE[3];
+      col[i * 3] = color.r;
+      col[i * 3 + 1] = color.g;
+      col[i * 3 + 2] = color.b;
     }
-    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
-    return geo;
-  }, []);
+    geometry.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    geometry.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  }, [geometry]);
 
   useFrame((state) => {
     if (meshRef.current) {
@@ -107,7 +99,7 @@ function GridLines() {
         <Line
           key={i}
           points={pts}
-          color="#1a2332"
+          color={THEME_COLORS.gridLine}
           transparent
           opacity={0.4}
           lineWidth={0.5}
@@ -118,6 +110,17 @@ function GridLines() {
 }
 
 export default function ThreeBackground() {
+  useEffect(() => {
+    const originalWarn = console.warn;
+    console.warn = (...args: unknown[]) => {
+      if (typeof args[0] === "string" && args[0].includes("THREE.Clock")) return;
+      originalWarn.apply(console, args);
+    };
+    return () => {
+      console.warn = originalWarn;
+    };
+  }, []);
+
   return (
     <div className="fixed inset-0 -z-10">
       <Canvas
@@ -135,7 +138,7 @@ export default function ThreeBackground() {
         <GridLines />
       </Canvas>
       {/* Gradient overlay for depth */}
-      <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-transparent to-background/90 pointer-events-none" />
+      <div className="absolute inset-0 bg-linear-to-b from-background/80 via-transparent to-background/90 pointer-events-none" />
     </div>
   );
 }
