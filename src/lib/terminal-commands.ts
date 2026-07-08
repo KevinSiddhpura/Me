@@ -1,4 +1,7 @@
-import { formatSkillsText, formatContactText } from "@/lib/content";
+/**
+ * Terminal command execution: GitHub API integration and project formatting
+ * For terminal content messages and prompts, see terminal-content.ts
+ */
 
 export type TerminalLine = {
   id: string;
@@ -53,10 +56,13 @@ let fetchPromise: Promise<Project[]> | null = null;
 let cachedProfile: GithubProfileStats | null = null;
 let profileFetchPromise: Promise<GithubProfileStats | null> | null = null;
 
-// GitHub's public REST API doesn't expose contribution/commit counts
-// without an authenticated GraphQL call — this app has no server/API-key
-// infra, so only what the unauthenticated REST endpoint actually returns
-// is surfaced (public repos, followers, account age).
+/**
+ * Fetch GitHub profile statistics with error handling and caching
+ * GitHub's public REST API doesn't expose contribution/commit counts
+ * without an authenticated GraphQL call — this app has no server/API-key
+ * infra, so only what the unauthenticated REST endpoint actually returns
+ * is surfaced (public repos, followers, account age).
+ */
 export async function fetchGithubProfile(): Promise<GithubProfileStats | null> {
   if (cachedProfile) return cachedProfile;
   if (profileFetchPromise) return profileFetchPromise;
@@ -75,7 +81,8 @@ export async function fetchGithubProfile(): Promise<GithubProfileStats | null> {
         memberSince: new Date(user.created_at).getFullYear(),
       };
       return cachedProfile;
-    } catch {
+    } catch (error) {
+      console.error("Failed to fetch GitHub profile:", error);
       return null;
     }
   })();
@@ -83,6 +90,10 @@ export async function fetchGithubProfile(): Promise<GithubProfileStats | null> {
   return profileFetchPromise;
 }
 
+/**
+ * Fetch GitHub projects with caching and deduplication
+ * Filters out forks and sorts by stars
+ */
 export async function fetchGithubProjects(): Promise<Project[]> {
   if (cachedProjects) return cachedProjects;
   if (fetchPromise) return fetchPromise;
@@ -109,8 +120,8 @@ export async function fetchGithubProjects(): Promise<Project[]> {
         }));
 
       return cachedProjects;
-    } catch {
-      // Fallback: return empty so UI can show error
+    } catch (error) {
+      console.error("Failed to fetch GitHub projects:", error);
       cachedProjects = [];
       return [];
     }
@@ -121,6 +132,9 @@ export async function fetchGithubProjects(): Promise<Project[]> {
 
 export const PROJECTS_PER_PAGE = 2;
 
+/**
+ * Pagination helper for projects display
+ */
 export function getProjectsPage(projects: Project[], page: number) {
   const totalPages = Math.max(1, Math.ceil(projects.length / PROJECTS_PER_PAGE));
   const clampedPage = Math.min(Math.max(1, page), totalPages);
@@ -129,6 +143,9 @@ export function getProjectsPage(projects: Project[], page: number) {
   return { projects: pageProjects, totalPages, page: clampedPage };
 }
 
+/**
+ * Format projects as terminal output with box drawing
+ */
 export function formatProjectsOutput(projects: Project[], page: number) {
   const { projects: pageProjects, totalPages, page: currentPage } = getProjectsPage(projects, page);
 
@@ -167,149 +184,3 @@ export function formatProjectsOutput(projects: Project[], page: number) {
   return header + projectCards + nav;
 }
 
-export const PROMPT = "guest@kevin-portfolio:~$";
-export const PROMPT_SHORT = "$";
-
-export const WELCOME_MESSAGE = `
-╭──────────────────────────────────╮
-│  ◉ ◎ ○   $ ~/KevinSiddhpura
-├──────────────────────────────────╯
-│  Kevin Codes  (kwin-codes-1.1)
-│  ✓ cwd: ~/KevinSiddhpura
-╰─
-
-Developer · Builder · Creator — India
-
-Welcome to my interactive portfolio terminal!
-Type 'help' to see available commands, or use the navbar above.
-`;
-
-export const BANNER_TEXT = `
-╔══════════════════════════════════════════════════════════╗
-║
-║     ██╗  ██╗███████╗██╗   ██╗██╗███╗   ██╗
-║     ██║ ██╔╝██╔════╝██║   ██║██║████╗  ██║
-║     █████╔╝ █████╗  ██║   ██║██║██╔██╗ ██║
-║     ██╔═██╗ ██╔══╝  ╚██╗ ██╔╝██║██║╚██╗██║
-║     ██║  ██╗███████╗ ╚████╔╝ ██║██║ ╚████║
-║     ╚═╝  ╚═╝╚══════╝  ╚═══╝  ╚═╝╚═╝  ╚═══╝
-║
-║     Developer · Builder · Creator
-║     📍 Rajkot, India  |  📧 siddhpurakevin@gmail.com
-║     🐙 github.com/KevinSiddhpura
-╚══════════════════════════════════════════════════════════╝
-`;
-
-export const BANNER_TEXT_SM = `
-╭──────────────────────────────────╮
-│  ▶ KEVIN SIDDHPURA
-│
-│  Dev · Builder · Creator
-│  📍 Rajkot, India
-│  🐙 github.com/KevinSiddhpura
-╰──────────────────────────────────╯
-`;
-
-export const HELP_TEXT = `
-Available commands:
-
-  sudo          - Try to get superuser (good luck!)
-  rm            - Try to delete something (don't)
-  coffee        - Brew a cup ☕
-  42            - The answer to everything
-  about         - Learn about me
-  skills        - View my technical skills
-  projects      - See my projects (paginated)
-  contact       - Get my contact information
-  github        - Open my GitHub profile
-  linkedin      - Open my LinkedIn profile
-  neofetch      - Display system & profile info
-  clear         - Clear the terminal
-  help          - Show this help message
-  whoami        - Who am I?
-  date          - Display current date and time
-  banner        - Display the welcome banner
-  ls            - List directory contents
-  pwd           - Print working directory
-  echo          - Echo a message
-
-Tip: Use Tab for autocomplete, Ctrl+L to clear, ↑/↓ for command history.
-Use the navbar above to quickly navigate sections!
-`;
-
-export const ABOUT_TEXT = `
-╔══════════════════════════╗
-║         ABOUT ME         ║
-╚══════════════════════════╝
-
-👋 Hi! I'm Kevin Siddhpura
-
-📍  From Rajkot, Gujarat, India 🇮🇳
-📧  siddhpurakevin@gmail.com
-🌐  sh.kevinsidd.dev
-
-A random Node.js guy in this world of blunder. I love
-building things and get a unique satisfaction watching
-them actually work. One commit at a time.
-
-🔭 Currently focusing on:
-  • AI-assisted development workflows
-  • Prompt engineering & tool use
-  • Shipping faster without cutting corners
-
-🏆 YOLO, Pull Shark, Quickdraw
-📊 120+ contributions in the last year
-
-"learning to move faster with AI — not just using it,
- but thinking with it."
-`;
-
-export const SKILLS_TEXT = formatSkillsText();
-
-export const CONTACT_TEXT = formatContactText();
-
-export const NEOFETCH_OUTPUT = `
-guest@kevin-portfolio
-─────────────────────
-OS:       Web Developer v26.04
-Shell:    Portfolio Terminal v2.0
-Uptime:   21 years
-Packages: Node.js · React · Next.js
-DE:       Tailwind CSS + shadcn/ui
-WM:       CSS Animations
-Terminal: xterm-256color
-
-Location: Rajkot, Gujarat, India
-GitHub:   120+ contributions/year
-`;
-
-export const COMMANDS: Record<string, string> = {
-  help: "help",
-  about: "about",
-  skills: "skills",
-  projects: "projects",
-  contact: "contact",
-  github: "github",
-  linkedin: "linkedin",
-  neofetch: "neofetch",
-  clear: "clear",
-  whoami: "whoami",
-  date: "date",
-  banner: "banner",
-  ls: "ls",
-  pwd: "pwd",
-  echo: "echo",
-  sudo: "sudo",
-  rm: "rm",
-  coffee: "coffee",
-  "42": "42",
-};
-
-export const NAV_ITEMS = [
-  { label: "About", command: "about", icon: "👤" },
-  { label: "Skills", command: "skills", icon: "⚡" },
-  { label: "Projects", command: "projects", icon: "📁" },
-  { label: "Contact", command: "contact", icon: "📬" },
-];
-
-export const AUTOCOMPLETE_COMMANDS = Object.keys(COMMANDS);
