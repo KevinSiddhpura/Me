@@ -2,8 +2,15 @@
 
 import { useEffect, useState } from "react";
 import PanelFrame from "./PanelFrame";
+import StatusLED from "./StatusLED";
 import { fetchGithubProjects, getProjectsPage, type Project } from "@/lib/terminal-commands";
+import { languageColor } from "@/lib/language-colors";
 import { FolderGit2, Star, ChevronLeft, ChevronRight } from "lucide-react";
+
+const PER_PAGE = 2;
+
+const pagerButton =
+  "flex size-7 items-center justify-center rounded-md border border-border text-secondary-foreground transition-colors duration-150 hover:bg-raised hover:text-foreground disabled:pointer-events-none disabled:opacity-30";
 
 export default function ProjectsPanel({
   active,
@@ -28,69 +35,93 @@ export default function ProjectsPanel({
   }, []);
 
   const loading = projects === null;
-  const { projects: pageProjects, totalPages, page: currentPage } = getProjectsPage(projects ?? [], page);
+  const { projects: pageProjects, totalPages, page: currentPage } = getProjectsPage(projects ?? [], page, PER_PAGE);
+
+  const meta = loading ? (
+    <span className="flex items-center gap-2">
+      <StatusLED status="caution" live />
+      Fetching
+    </span>
+  ) : (
+    <span className="tabular-nums">{projects.length} repos</span>
+  );
 
   return (
     <PanelFrame
       id="panel-projects"
-      title="Open-Source Feed"
-      icon={<FolderGit2 size={14} className="text-primary" />}
-      status={loading ? "caution" : "nominal"}
+      title="Open-source feed"
+      icon={<FolderGit2 size={16} strokeWidth={1.5} />}
+      meta={meta}
       active={active}
       className={className}
       bootDelayMs={bootDelayMs}
     >
       {loading ? (
-        <p className="text-caution">◍ ACQUIRING SIGNAL... fetching repositories from GitHub</p>
+        <p className="text-muted-foreground">Fetching repositories from GitHub</p>
       ) : pageProjects.length === 0 ? (
-        <p className="text-muted-foreground">No repositories found.</p>
+        <p className="text-muted-foreground">No public repositories found</p>
       ) : (
-        <div className="space-y-3">
-          {pageProjects.map((p) => (
-            <a
-              key={p.name}
-              href={p.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block rounded-md border border-border p-2.5 hover:border-primary/60 transition-colors"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold text-foreground truncate">{p.name}</span>
-                <span className="flex items-center gap-1 text-[10px] text-muted-foreground shrink-0">
-                  <Star size={10} /> {p.stars ?? 0}
-                </span>
-              </div>
-              <p className="mt-1 text-muted-foreground line-clamp-2">{p.description}</p>
-              {p.tech.length > 0 && (
-                <div className="mt-1.5 flex flex-wrap gap-1.5">
-                  {p.tech.map((t) => (
-                    <span key={t} className="rounded border border-border px-1.5 py-0.5 text-[9px] text-accent">
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </a>
-          ))}
+        <div className="flex h-full flex-col">
+          <ul className="-mt-1 divide-y divide-border">
+            {pageProjects.map((p) => {
+              const topics = p.tech.filter((t) => t.toLowerCase() !== p.language.toLowerCase());
+              return (
+                <li key={p.name}>
+                  <a
+                    href={p.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group -mx-2 block rounded-sm px-2 py-3 transition-colors duration-150 hover:bg-raised/60"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="truncate font-medium text-foreground group-hover:text-primary transition-colors duration-150">
+                        {p.name}
+                      </span>
+                      <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground tabular-nums">
+                        <Star size={12} strokeWidth={1.5} />
+                        {p.stars ?? 0}
+                      </span>
+                    </div>
+                    <p className="mt-1 line-clamp-2 text-secondary-foreground">{p.description}</p>
+                    <div className="mt-2 flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+                      {p.language !== "N/A" && (
+                        <span className="flex shrink-0 items-center gap-1.5">
+                          <span
+                            aria-hidden="true"
+                            className="size-2 rounded-full"
+                            style={{ backgroundColor: languageColor(p.language) }}
+                          />
+                          {p.language}
+                        </span>
+                      )}
+                      {topics.length > 0 && <span className="truncate">{topics.join(" · ")}</span>}
+                    </div>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
 
           {totalPages > 1 && (
-            <div className="flex items-center justify-between pt-1">
+            <div className="mt-auto flex items-center justify-between border-t border-border pt-3">
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage <= 1}
-                className="flex items-center gap-1 rounded-md border border-border px-2 py-1 text-foreground hover:bg-secondary disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                aria-label="Previous page"
+                className={pagerButton}
               >
-                <ChevronLeft size={12} /> Prev
+                <ChevronLeft size={16} strokeWidth={1.5} />
               </button>
-              <span className="text-[10px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground tabular-nums">
                 {currentPage} / {totalPages}
               </span>
               <button
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={currentPage >= totalPages}
-                className="flex items-center gap-1 rounded-md border border-border px-2 py-1 text-foreground hover:bg-secondary disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                aria-label="Next page"
+                className={pagerButton}
               >
-                Next <ChevronRight size={12} />
+                <ChevronRight size={16} strokeWidth={1.5} />
               </button>
             </div>
           )}

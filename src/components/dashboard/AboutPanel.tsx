@@ -6,6 +6,17 @@ import { PROFILE } from "@/lib/content";
 import { fetchGithubProfile, type GithubProfileStats } from "@/lib/terminal-commands";
 import { User } from "lucide-react";
 
+function Stat({ label, value }: { label: string; value: number | undefined }) {
+  return (
+    <div className="min-w-0">
+      <div className="text-xs text-muted-foreground">{label}</div>
+      <div className="mt-1 text-lg leading-6 font-medium text-foreground tabular-nums">
+        {value ?? <span className="text-muted-foreground">–</span>}
+      </div>
+    </div>
+  );
+}
+
 export default function AboutPanel({
   active,
   className,
@@ -31,61 +42,45 @@ export default function AboutPanel({
     <PanelFrame
       id="panel-about"
       title="Identity"
-      icon={<User size={14} className="text-primary" />}
+      icon={<User size={16} strokeWidth={1.5} />}
       active={active}
       className={className}
       bootDelayMs={bootDelayMs}
     >
-      <div className="space-y-3">
+      <div className="space-y-5">
         <div>
-          <p className="text-foreground font-semibold text-sm">{PROFILE.name}</p>
-          <p className="text-muted-foreground">{PROFILE.handle}</p>
-        </div>
-        <p className="text-foreground">{PROFILE.tagline}</p>
-
-        <div className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
-          <span className="text-muted-foreground uppercase tracking-wide">Email</span>
-          <span className="text-accent break-all">{PROFILE.email}</span>
+          <p className="text-[15px] leading-6 font-medium text-foreground">{PROFILE.name}</p>
+          <p className="text-secondary-foreground">{PROFILE.tagline}</p>
+          <a
+            href={`mailto:${PROFILE.email}`}
+            className="mt-2 inline-block break-all text-foreground underline decoration-muted-foreground/50 underline-offset-4 transition-colors duration-150 hover:text-primary hover:decoration-primary/60"
+          >
+            {PROFILE.email}
+          </a>
         </div>
 
         <div>
-          <h3 className="mb-1 font-semibold tracking-widest text-purple uppercase text-[10px]">
-            Currently Focusing On
-          </h3>
-          <ul className="space-y-0.5 text-foreground">
+          <h3 className="mb-2 text-xs font-medium text-muted-foreground">Currently focusing on</h3>
+          <ul className="space-y-1 text-secondary-foreground">
             {PROFILE.focusAreas.map((f) => (
-              <li key={f}>• {f}</li>
+              <li key={f} className="flex gap-2">
+                <span aria-hidden="true" className="text-muted-foreground">·</span>
+                <span>{f}</span>
+              </li>
             ))}
           </ul>
         </div>
 
         <div>
-          <h3 className="mb-1 font-semibold tracking-widest text-purple uppercase text-[10px]">
-            GitHub Telemetry
-          </h3>
-          <div className="grid grid-cols-3 gap-1.5">
-            <div className="rounded-md border border-border px-1.5 py-1.5 text-center">
-              <div className="font-mono text-sm text-primary tabular-nums">
-                {stats ? stats.publicRepos : "···"}
-              </div>
-              <div className="text-[9px] uppercase tracking-wide text-muted-foreground">Repos</div>
-            </div>
-            <div className="rounded-md border border-border px-1.5 py-1.5 text-center">
-              <div className="font-mono text-sm text-primary tabular-nums">
-                {stats ? stats.followers : "···"}
-              </div>
-              <div className="text-[9px] uppercase tracking-wide text-muted-foreground">Followers</div>
-            </div>
-            <div className="rounded-md border border-border px-1.5 py-1.5 text-center">
-              <div className="font-mono text-sm text-primary tabular-nums">
-                {stats ? stats.memberSince : "···"}
-              </div>
-              <div className="text-[9px] uppercase tracking-wide text-muted-foreground">Since</div>
-            </div>
+          <h3 className="mb-2 text-xs font-medium text-muted-foreground">On GitHub</h3>
+          <div className="grid grid-cols-3 gap-4 border-t border-border pt-3">
+            <Stat label="Repos" value={stats?.publicRepos} />
+            <Stat label="Followers" value={stats?.followers} />
+            <Stat label="Since" value={stats?.memberSince} />
           </div>
         </div>
 
-        <p className="italic text-muted-foreground border-l-2 border-primary/50 pl-2">
+        <p className="border-l border-foreground/15 pl-3 text-secondary-foreground">
           &ldquo;{PROFILE.quote}&rdquo;
         </p>
       </div>

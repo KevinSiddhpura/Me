@@ -1,14 +1,14 @@
 "use client";
 
 import React from "react";
-import StatusLED, { PanelStatus } from "./StatusLED";
 import { useTerminal } from "@/context/TerminalContext";
 
 type PanelFrameProps = {
   id: string;
   title: string;
   icon?: React.ReactNode;
-  status?: PanelStatus;
+  /** Quiet meta on the right of the header, like a count or a live status. */
+  meta?: React.ReactNode;
   active?: boolean;
   className?: string;
   bootDelayMs?: number;
@@ -19,7 +19,7 @@ export default function PanelFrame({
   id,
   title,
   icon,
-  status = "nominal",
+  meta,
   active = false,
   className = "",
   bootDelayMs = 0,
@@ -32,29 +32,26 @@ export default function PanelFrame({
       id={id}
       aria-labelledby={`${id}-title`}
       style={booted ? { animationDelay: `${bootDelayMs}ms` } : undefined}
-      className={`relative flex flex-col bg-background/95 backdrop-blur-md border overflow-hidden transition-colors duration-300 ${
-        active ? "border-primary" : "border-border"
-      } ${booted ? "animate-panel-in" : "opacity-0"} ${className}`}
+      className={`relative flex flex-col overflow-hidden rounded-xl border bg-card transition-colors duration-300 ease-out ${
+        active ? "border-foreground/20" : "border-border"
+      } ${booted ? "animate-rise" : "opacity-0"} ${className}`}
     >
-      <span className="pointer-events-none absolute left-0 top-0 h-3 w-3 border-l-2 border-t-2 border-primary/70" />
-      <span className="pointer-events-none absolute right-0 top-0 h-3 w-3 border-r-2 border-t-2 border-primary/70" />
-      <span className="pointer-events-none absolute left-0 bottom-0 h-3 w-3 border-l-2 border-b-2 border-primary/70" />
-      <span className="pointer-events-none absolute right-0 bottom-0 h-3 w-3 border-r-2 border-b-2 border-primary/70" />
-
-      <header className="flex items-center justify-between px-3 sm:px-4 py-2 sm:py-2.5 bg-card border-b border-border select-none">
-        <div className="flex items-center gap-2 min-w-0">
+      <header className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-border px-4 select-none">
+        <div className="flex min-w-0 items-center gap-2 text-muted-foreground">
           {icon}
           <h2
             id={`${id}-title`}
-            className="text-[11px] sm:text-xs font-semibold tracking-widest text-foreground uppercase truncate"
+            className={`truncate text-[13px] font-medium transition-colors duration-300 ${
+              active ? "text-foreground" : "text-secondary-foreground"
+            }`}
           >
             {title}
           </h2>
         </div>
-        <StatusLED status={status} />
+        {meta && <div className="shrink-0 text-xs text-muted-foreground">{meta}</div>}
       </header>
 
-      <div className="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-4 text-[11px] sm:text-xs leading-relaxed">
+      <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 text-[13px] leading-5">
         {children}
       </div>
     </section>

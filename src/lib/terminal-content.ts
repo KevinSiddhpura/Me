@@ -8,52 +8,52 @@ import { formatSkillsText, formatContactText } from "@/lib/content";
 export const PROMPT = "guest@kevin-portfolio:~$";
 export const PROMPT_SHORT = "$";
 
-export const WELCOME_MESSAGE = `
-╭──────────────────────────────────╮
-│  ◉ ◎ ○   $ ~/KevinSiddhpura
-├──────────────────────────────────╯
-│  Kevin Codes  (kwin-codes-1.1)
-│  ✓ cwd: ~/KevinSiddhpura
-╰─
+// Block-letter name. Rendered in the prompt green by the output parser,
+// which treats lines made only of block and box characters as art.
+export const BANNER_ART = `
+██╗  ██╗███████╗██╗   ██╗██╗███╗   ██╗
+██║ ██╔╝██╔════╝██║   ██║██║████╗  ██║
+█████╔╝ █████╗  ██║   ██║██║██╔██╗ ██║
+██╔═██╗ ██╔══╝  ╚██╗ ██╔╝██║██║╚██╗██║
+██║  ██╗███████╗ ╚████╔╝ ██║██║ ╚████║
+╚═╝  ╚═╝╚══════╝  ╚═══╝  ╚═╝╚═╝  ╚═══╝`;
 
-Developer · Builder · Creator — India
+const INTRO = `Kevin Siddhpura · Node.js and TypeScript developer, Rajkot, India`;
 
-Welcome to my interactive portfolio terminal!
-Type 'help' to see available commands, or use the navbar above.
+export const WELCOME_MESSAGE = `${BANNER_ART}
+
+${INTRO}
+
+Type help to list commands. Tab completes, ↑ ↓ walk history.
 `;
 
-export const BANNER_TEXT = `
-╔══════════════════════════════════════════════════════════╗
-║
-║     ██╗  ██╗███████╗██╗   ██╗██╗███╗   ██╗
-║     ██║ ██╔╝██╔════╝██║   ██║██║████╗  ██║
-║     █████╔╝ █████╗  ██║   ██║██║██╔██╗ ██║
-║     ██╔═██╗ ██╔══╝  ╚██╗ ██╔╝██║██║╚██╗██║
-║     ██║  ██╗███████╗ ╚████╔╝ ██║██║ ╚████║
-║     ╚═╝  ╚═╝╚══════╝  ╚═══╝  ╚═╝╚═╝  ╚═══╝
-║
-║     Developer · Builder · Creator
-║     📍 Rajkot, India  |  📧 siddhpurakevin@gmail.com
-║     🐙 github.com/KevinSiddhpura
-╚══════════════════════════════════════════════════════════╝
+export const WELCOME_MESSAGE_SM = `
+Kevin Siddhpura
+Node.js and TypeScript developer
+Rajkot, India
+
+Type help to list commands.
+`;
+
+export const BANNER_TEXT = `${BANNER_ART}
+
+${INTRO}
+github.com/KevinSiddhpura · siddhpurakevin@gmail.com
 `;
 
 export const BANNER_TEXT_SM = `
-╭──────────────────────────────────╮
-│  ▶ KEVIN SIDDHPURA
-│
-│  Dev · Builder · Creator
-│  📍 Rajkot, India
-│  🐙 github.com/KevinSiddhpura
-╰──────────────────────────────────╯
+Kevin Siddhpura
+Developer · Builder · Creator
+Rajkot, India
+github.com/KevinSiddhpura
 `;
 
 export const HELP_TEXT = `
 Available commands:
 
-  sudo          - Try to get superuser (good luck!)
+  sudo          - Try to get superuser (good luck)
   rm            - Try to delete something (don't)
-  coffee        - Brew a cup ☕
+  coffee        - Brew a cup
   42            - The answer to everything
   about         - Learn about me
   skills        - View my technical skills
@@ -72,7 +72,7 @@ Available commands:
   echo          - Echo a message
 
 Tip: Use Tab for autocomplete, Ctrl+L to clear, ↑/↓ for command history.
-Use the navbar above to quickly navigate sections!
+The panels mirror about, skills, projects and contact.
 `;
 
 export const ABOUT_TEXT = `
@@ -80,23 +80,22 @@ export const ABOUT_TEXT = `
 ║         ABOUT ME         ║
 ╚══════════════════════════╝
 
-👋 Hi! I'm Kevin Siddhpura
-
-📍  From Rajkot, Gujarat, India 🇮🇳
-📧  siddhpurakevin@gmail.com
-🌐  sh.kevinsidd.dev
+Kevin Siddhpura
+Rajkot, Gujarat, India
+siddhpurakevin@gmail.com
+sh.kevinsidd.dev
 
 A random Node.js guy in this world of blunder. I love
 building things and get a unique satisfaction watching
 them actually work. One commit at a time.
 
-🔭 Currently focusing on:
-  • AI-assisted development workflows
-  • Prompt engineering & tool use
-  • Shipping faster without cutting corners
+Currently focusing on:
+  · AI-assisted development workflows
+  · Prompt engineering and tool use
+  · Shipping faster without cutting corners
 
-🏆 YOLO, Pull Shark, Quickdraw
-📊 120+ contributions in the last year
+Achievements:   YOLO, Pull Shark, Quickdraw
+Contributions:  120+ in the last year
 
 "learning to move faster with AI — not just using it,
  but thinking with it."
@@ -120,33 +119,16 @@ Location: Rajkot, Gujarat, India
 GitHub:   120+ contributions/year
 `;
 
-export const COMMANDS: Record<string, string> = {
-  help: "help",
-  about: "about",
-  skills: "skills",
-  projects: "projects",
-  contact: "contact",
-  github: "github",
-  linkedin: "linkedin",
-  neofetch: "neofetch",
-  clear: "clear",
-  whoami: "whoami",
-  date: "date",
-  banner: "banner",
-  ls: "ls",
-  pwd: "pwd",
-  echo: "echo",
-  sudo: "sudo",
-  rm: "rm",
-  coffee: "coffee",
-  "42": "42",
-};
-
-export const NAV_ITEMS = [
-  { label: "About", command: "about", icon: "👤" },
-  { label: "Skills", command: "skills", icon: "⚡" },
-  { label: "Projects", command: "projects", icon: "📁" },
-  { label: "Contact", command: "contact", icon: "📬" },
+// Tab-completion candidates, in the order they're offered.
+export const AUTOCOMPLETE_COMMANDS = [
+  "help", "about", "skills", "projects", "contact", "github", "linkedin",
+  "neofetch", "clear", "whoami", "date", "banner", "ls", "pwd", "echo",
+  "sudo", "rm", "coffee", "42",
 ];
 
-export const AUTOCOMPLETE_COMMANDS = Object.keys(COMMANDS);
+export const NAV_ITEMS = [
+  { label: "About", command: "about" },
+  { label: "Skills", command: "skills" },
+  { label: "Projects", command: "projects" },
+  { label: "Contact", command: "contact" },
+];

@@ -9,15 +9,14 @@ import ContactPanel from "./ContactPanel";
 import { useTerminal, type PanelId } from "@/context/TerminalContext";
 import { User, Zap, FolderGit2, Radio, SquareTerminal } from "lucide-react";
 
-const CONTENT_HEIGHT = "h-[calc(100vh-11rem)] sm:h-[calc(100vh-12rem)]";
 const DESKTOP_QUERY = "(min-width: 1024px)";
 
 const TABS: { id: PanelId; label: string; icon: React.ReactNode }[] = [
-  { id: "terminal", label: "Terminal", icon: <SquareTerminal size={13} /> },
-  { id: "about", label: "About", icon: <User size={13} /> },
-  { id: "skills", label: "Skills", icon: <Zap size={13} /> },
-  { id: "projects", label: "Projects", icon: <FolderGit2 size={13} /> },
-  { id: "contact", label: "Contact", icon: <Radio size={13} /> },
+  { id: "terminal", label: "Terminal", icon: <SquareTerminal size={16} strokeWidth={1.5} /> },
+  { id: "about", label: "About", icon: <User size={16} strokeWidth={1.5} /> },
+  { id: "skills", label: "Skills", icon: <Zap size={16} strokeWidth={1.5} /> },
+  { id: "projects", label: "Projects", icon: <FolderGit2 size={16} strokeWidth={1.5} /> },
+  { id: "contact", label: "Contact", icon: <Radio size={16} strokeWidth={1.5} /> },
 ];
 
 function subscribeToDesktopQuery(callback: () => void) {
@@ -45,24 +44,24 @@ export default function MissionGrid() {
 
   if (isDesktop) {
     return (
-      <div className={`grid w-full max-w-7xl gap-4 grid-cols-[1.3fr_1fr] grid-rows-1 ${CONTENT_HEIGHT}`}>
+      <div className="grid h-full w-full max-w-7xl grid-cols-2 gap-4">
         <Terminal />
-        <div className="grid grid-cols-2 grid-rows-2 gap-4 h-full min-h-0">
-          <AboutPanel active={activePanel === "about"} className="min-h-0" bootDelayMs={150} />
-          <SkillsPanel active={activePanel === "skills"} className="min-h-0" bootDelayMs={230} />
-          <ProjectsPanel active={activePanel === "projects"} className="min-h-0" bootDelayMs={310} />
-          <ContactPanel active={activePanel === "contact"} className="min-h-0" bootDelayMs={390} />
+        <div className="grid h-full min-h-0 grid-cols-2 grid-rows-[1.2fr_1fr] gap-4">
+          <AboutPanel active={activePanel === "about"} className="min-h-0" bootDelayMs={50} />
+          <SkillsPanel active={activePanel === "skills"} className="min-h-0" bootDelayMs={100} />
+          <ProjectsPanel active={activePanel === "projects"} className="min-h-0" bootDelayMs={150} />
+          <ContactPanel active={activePanel === "contact"} className="min-h-0" bootDelayMs={200} />
         </div>
       </div>
     );
   }
 
   return (
-    <div className={`w-full max-w-5xl flex flex-col ${CONTENT_HEIGHT}`}>
+    <div className="flex h-full w-full max-w-5xl flex-col">
       <div
         role="tablist"
         aria-label="Dashboard panels"
-        className="flex items-center gap-1 overflow-x-auto scrollbar-hide px-0.5 pb-2 shrink-0"
+        className="-mx-4 flex shrink-0 items-center gap-1 overflow-x-auto px-4 pb-3 scrollbar-hide"
       >
         {TABS.map((tab) => (
           <button
@@ -70,10 +69,10 @@ export default function MissionGrid() {
             role="tab"
             aria-selected={mobileTab === tab.id}
             onClick={() => setMobileTab(tab.id)}
-            className={`flex items-center gap-1 shrink-0 rounded-md border px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
+            className={`flex h-8 shrink-0 items-center gap-2 rounded-lg border px-3 text-[13px] transition-colors duration-150 ${
               mobileTab === tab.id
-                ? "border-primary bg-primary/10 text-primary"
-                : "border-border text-muted-foreground hover:text-foreground"
+                ? "border-border bg-raised text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]"
+                : "border-transparent text-secondary-foreground hover:text-foreground"
             }`}
           >
             {tab.icon}
