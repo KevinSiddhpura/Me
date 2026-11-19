@@ -2,28 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTerminal } from "@/context/TerminalContext";
-import StatusLED from "./StatusLED";
-import { Radio, X } from "lucide-react";
+import { PROFILE } from "@/lib/content";
+import { X } from "lucide-react";
 
-type SendStep = { delay: number; text: string };
-
-const SEND_STEPS: SendStep[] = [
-  { delay: 0, text: "[░░░░░░░░░░░░░░░░░░░░] 0%  Connecting..." },
-  { delay: 400, text: "[██░░░░░░░░░░░░░░░░░░] 10%  Encrypting..." },
-  { delay: 800, text: "[██████░░░░░░░░░░░░░░] 30%  Sending..." },
-  { delay: 1200, text: "[████████████░░░░░░░░] 60%  Transmitting..." },
-  { delay: 1600, text: "[██████████████████░░] 90%  Delivered..." },
-  { delay: 2000, text: "[████████████████████] 100%  POSTED ✓" },
-];
-
-type Phase = "form" | "sending" | "sent";
+const field =
+  "w-full rounded-lg border border-border bg-raised px-3 text-[13px] text-foreground placeholder:text-muted-foreground outline-none transition-colors duration-150 focus:border-primary/60";
 
 export default function ContactModal() {
   const { closeContactModal } = useTerminal();
-  const [phase, setPhase] = useState<Phase>("form");
+  const [handedOff, setHandedOff] = useState(false);
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
-  const [visibleSteps, setVisibleSteps] = useState(0);
   const nameRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -38,27 +27,20 @@ export default function ContactModal() {
     return () => window.removeEventListener("keydown", onKey);
   }, [closeContactModal]);
 
-  useEffect(() => {
-    if (phase !== "sending") return;
-
-    const timers = SEND_STEPS.map((step, i) => setTimeout(() => setVisibleSteps(i + 1), step.delay));
-    const finish = setTimeout(() => setPhase("sent"), SEND_STEPS[SEND_STEPS.length - 1].delay + 500);
-
-    return () => {
-      timers.forEach(clearTimeout);
-      clearTimeout(finish);
-    };
-  }, [phase]);
-
+  // There is no mail backend, so the message is handed to the visitor's
+  // own mail app, ready to send.
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !message.trim()) return;
-    setPhase("sending");
+    const subject = encodeURIComponent(`Hello from ${name.trim()}`);
+    const body = encodeURIComponent(message.trim());
+    window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
+    setHandedOff(true);
   };
 
   return (
     <div
-      className="fixed inset-0 z-100 flex items-center justify-center bg-background/80 backdrop-blur-sm px-4"
+      className="fixed inset-0 z-100 flex items-center justify-center bg-deep/80 px-4 animate-fade"
       onClick={closeContactModal}
     >
       <div
@@ -66,37 +48,26 @@ export default function ContactModal() {
         aria-modal="true"
         aria-labelledby="contact-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-sm bg-background border border-primary overflow-hidden rounded-md shadow-2xl animate-scale-in"
+        className="w-full max-w-sm overflow-hidden rounded-xl border border-border bg-card shadow-[0_16px_48px_rgb(0_0_0/0.4)] animate-dialog"
       >
-        <span className="pointer-events-none absolute left-0 top-0 h-3 w-3 border-l-2 border-t-2 border-primary/70" />
-        <span className="pointer-events-none absolute right-0 top-0 h-3 w-3 border-r-2 border-t-2 border-primary/70" />
-        <span className="pointer-events-none absolute left-0 bottom-0 h-3 w-3 border-l-2 border-b-2 border-primary/70" />
-        <span className="pointer-events-none absolute right-0 bottom-0 h-3 w-3 border-r-2 border-b-2 border-primary/70" />
-
-        <header className="flex items-center justify-between px-4 py-2.5 bg-card border-b border-border select-none">
-          <div className="flex items-center gap-2">
-            <Radio size={14} className="text-primary" />
-            <h2 id="contact-modal-title" className="text-xs font-semibold tracking-widest text-foreground uppercase">
-              New Transmission
-            </h2>
-          </div>
-          <div className="flex items-center gap-3">
-            <StatusLED status={phase === "sent" ? "nominal" : phase === "sending" ? "caution" : "idle"} />
-            <button
-              onClick={closeContactModal}
-              aria-label="Close"
-              className="text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <X size={14} />
-            </button>
-          </div>
+        <header className="flex h-12 items-center justify-between border-b border-border pl-4 pr-2">
+          <h2 id="contact-modal-title" className="text-[13px] font-medium text-foreground">
+            Message Kevin
+          </h2>
+          <button
+            onClick={closeContactModal}
+            aria-label="Close"
+            className="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-raised hover:text-foreground"
+          >
+            <X size={16} strokeWidth={1.5} />
+          </button>
         </header>
 
-        <div className="p-4 text-xs sm:text-sm font-mono">
-          {phase === "form" && (
-            <form onSubmit={handleSubmit} className="space-y-3">
+        <div className="p-4">
+          {!handedOff ? (
+            <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label htmlFor="contact-name" className="mb-1 block text-[10px] uppercase tracking-wide text-muted-foreground">
+                <label htmlFor="contact-name" className="mb-2 block text-xs text-muted-foreground">
                   Name
                 </label>
                 <input
@@ -105,12 +76,12 @@ export default function ContactModal() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
-                  className="w-full rounded-md border border-border bg-secondary/40 px-2.5 py-1.5 text-foreground outline-none focus:border-primary transition-colors"
+                  className={`${field} h-9`}
                   placeholder="Your name"
                 />
               </div>
               <div>
-                <label htmlFor="contact-message" className="mb-1 block text-[10px] uppercase tracking-wide text-muted-foreground">
+                <label htmlFor="contact-message" className="mb-2 block text-xs text-muted-foreground">
                   Message
                 </label>
                 <textarea
@@ -119,37 +90,37 @@ export default function ContactModal() {
                   onChange={(e) => setMessage(e.target.value)}
                   required
                   rows={4}
-                  className="w-full resize-none rounded-md border border-border bg-secondary/40 px-2.5 py-1.5 text-foreground outline-none focus:border-primary transition-colors"
-                  placeholder="Say hello..."
+                  className={`${field} resize-none py-2`}
+                  placeholder="Say hello"
                 />
               </div>
               <button
                 type="submit"
-                className="w-full rounded-md border border-primary/60 bg-primary/10 py-2 font-semibold tracking-widest text-primary hover:bg-primary/20 transition-colors text-[10px] sm:text-[11px]"
+                className="h-9 w-full rounded-lg bg-primary text-[13px] font-medium text-primary-foreground transition-[background-color,transform] duration-150 hover:bg-primary/90 active:scale-[0.98]"
               >
-                ▲ TRANSMIT
+                Open in mail app
               </button>
+              <p className="text-xs text-muted-foreground">
+                Goes to {PROFILE.email} from your own mail app
+              </p>
             </form>
-          )}
-
-          {phase === "sending" && (
-            <div className="space-y-1 text-primary" aria-live="polite">
-              {SEND_STEPS.slice(0, visibleSteps).map((step) => (
-                <div key={step.text} className="animate-fade-in whitespace-pre">
-                  {step.text}
-                </div>
-              ))}
-            </div>
-          )}
-
-          {phase === "sent" && (
-            <div className="space-y-3 text-center">
-              <p className="text-primary">✓ Message sent! Kevin will get back to you soon.</p>
+          ) : (
+            <div className="space-y-4" aria-live="polite">
+              <p className="text-[13px] text-secondary-foreground">
+                Your mail app should now have the message ready to send. If nothing opened, write to{" "}
+                <a
+                  href={`mailto:${PROFILE.email}`}
+                  className="text-foreground underline decoration-muted-foreground/50 underline-offset-4 hover:text-primary"
+                >
+                  {PROFILE.email}
+                </a>
+                .
+              </p>
               <button
                 onClick={closeContactModal}
-                className="w-full rounded-md border border-border py-2 font-semibold tracking-widest text-foreground hover:bg-secondary transition-colors text-[10px] sm:text-[11px]"
+                className="h-9 w-full rounded-lg border border-border bg-raised text-[13px] font-medium text-foreground transition-colors duration-150 hover:bg-raised/70"
               >
-                CLOSE
+                Close
               </button>
             </div>
           )}

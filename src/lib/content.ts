@@ -69,33 +69,31 @@ ${sections}
 Also experienced with:
   ${ADDITIONAL_SKILLS.join(" · ")}
 
-🤖 AI & Tooling:
+AI and tooling:
   ${renderBar(AI_SKILL.value)}  ${AI_SKILL.name}
 
-  This entire portfolio was built using AI with minimal
-  prompts — from concept to deployment. Leveraging AI for
-  rapid prototyping, efficient coding, and clean architecture.
+  This portfolio was built with AI-assisted development,
+  from first sketch to deployment.
 `;
 }
 
 export type ContactChannel = {
-  icon: string;
   label: string;
   value: string;
   href: string;
 };
 
 export const CONTACT_CHANNELS: ContactChannel[] = [
-  { icon: "📧", label: "Email", value: "Send an email", href: "mailto:siddhpurakevin@gmail.com" },
-  { icon: "🔗", label: "GitHub", value: "github.com/KevinSiddhpura", href: "https://github.com/KevinSiddhpura" },
-  { icon: "💼", label: "LinkedIn", value: "linkedin.com/in/kevinsiddhpura", href: "https://www.linkedin.com/in/kevinsiddhpura/" },
-  { icon: "🌐", label: "Website", value: "sh.kevinsidd.dev", href: "https://sh.kevinsidd.dev" },
-  { icon: "💬", label: "Discord", value: "kevinsidd.dev/dc", href: "https://kevinsidd.dev/dc" },
-  { icon: "📸", label: "Instagram", value: "@siddhpura.kevin", href: "https://instagram.com/siddhpura.kevin" },
+  { label: "Email", value: "siddhpurakevin@gmail.com", href: "mailto:siddhpurakevin@gmail.com" },
+  { label: "GitHub", value: "github.com/KevinSiddhpura", href: "https://github.com/KevinSiddhpura" },
+  { label: "LinkedIn", value: "linkedin.com/in/kevinsiddhpura", href: "https://www.linkedin.com/in/kevinsiddhpura/" },
+  { label: "Website", value: "sh.kevinsidd.dev", href: "https://sh.kevinsidd.dev" },
+  { label: "Discord", value: "kevinsidd.dev/dc", href: "https://kevinsidd.dev/dc" },
+  { label: "Instagram", value: "@siddhpura.kevin", href: "https://instagram.com/siddhpura.kevin" },
 ];
 
 export function formatContactText(): string {
-  const rows = CONTACT_CHANNELS.map((c) => `${c.icon} ${c.label.padEnd(14)}${c.value}`).join("\n");
+  const rows = CONTACT_CHANNELS.map((c) => `  ${c.label.padEnd(12)}${c.value}`).join("\n");
 
   return `
 ╔══════════════════════════╗
@@ -104,23 +102,20 @@ export function formatContactText(): string {
 
 ${rows}
 
-📍 Based in Rajkot, Gujarat, India 🇮🇳
+Based in Rajkot, Gujarat, India.
+Open to new projects, ideas and work.
 
-Feel free to reach out! I'm always open to discussing
-new projects, creative ideas, or opportunities.
-
-Type 'github' or 'linkedin' to open profiles in a new tab.
+Type github or linkedin to open a profile in a new tab.
 `;
 }
 
 export const PROFILE = {
   name: "Kevin Siddhpura",
-  handle: "guest@kevin-portfolio",
   email: "siddhpurakevin@gmail.com",
   tagline: "A random Node.js guy in this world of blunder.",
   focusAreas: [
     "AI-assisted development workflows",
-    "Prompt engineering & tool use",
+    "Prompt engineering and tool use",
     "Shipping faster without cutting corners",
   ],
   quote: "learning to move faster with AI — not just using it, but thinking with it.",

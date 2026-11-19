@@ -1,14 +1,35 @@
 "use client";
 
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, { memo, useState, useRef, useEffect, useLayoutEffect, useCallback } from "react";
 import { useTerminal } from "@/context/TerminalContext";
 import { PROMPT, PROMPT_SHORT, AUTOCOMPLETE_COMMANDS } from "@/lib/terminal-content";
 import { parseOutput } from "@/lib/terminal-output-parser";
-import { Card } from "@/components/ui/card";
+import type { TerminalLine } from "@/lib/terminal-commands";
 import { Terminal as TerminalIcon } from "lucide-react";
 
+const KEYCAP =
+  "inline-flex h-5 min-w-5 items-center justify-center rounded-[4px] border border-border bg-raised px-1.5 font-mono text-[11px] leading-none text-secondary-foreground";
+
+// Memoized so typing in the prompt doesn't re-parse the whole scrollback.
+const Line = memo(function Line({ line }: { line: TerminalLine }) {
+  const visibility = line.mobileOnly ? " sm:hidden" : line.desktopOnly ? " hidden sm:block" : "";
+  return (
+    <div className={`animate-line${visibility}`}>
+      {line.type === "input" ? (
+        <div className="mt-2">
+          <span className="text-primary">{PROMPT}</span>{" "}
+          <span className="text-foreground">{line.content}</span>
+        </div>
+      ) : (
+        <div className="mb-1">{parseOutput(line.content)}</div>
+      )}
+    </div>
+  );
+});
+
 export default function Terminal() {
-  const { lines, executeCommand, scrollRef, booted } = useTerminal();
+  const { lines, executeCommand, booted } = useTerminal();
+  const scrollRef = useRef<HTMLDivElement>(null);
   const [input, setInput] = useState("");
   const [suggestion, setSuggestion] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -18,6 +39,12 @@ export default function Terminal() {
   const focusInput = useCallback(() => { inputRef.current?.focus(); }, []);
 
   useEffect(() => { focusInput(); }, [focusInput]);
+
+  // Keep the newest output in view.
+  useLayoutEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [lines]);
 
   const handleSubmit = useCallback(
     (cmd: string) => {
@@ -69,86 +96,76 @@ export default function Terminal() {
   }, []);
 
   return (
-    <div className={`h-full w-full ${booted ? "animate-scale-in" : "opacity-0"}`} onClick={focusInput}>
-      <Card className="h-full flex flex-col bg-background/95 backdrop-blur-md border-border shadow-2xl shadow-black/50 overflow-hidden">
-          {/* Terminal Header */}
-          <div className="flex items-center justify-between px-3 sm:px-4 py-2 sm:py-2.5 bg-card border-b border-border select-none">
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <div className="flex gap-1 sm:gap-1.5">
-                <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-destructive" />
-                <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-caution" />
-                <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-primary" />
-              </div>
-            </div>
-            <div className="flex items-center gap-1.5 sm:gap-2 text-muted-foreground text-[11px] sm:text-xs">
-              <TerminalIcon size={12} className="sm:w-3.5 sm:h-3.5" />
-              <span className="hidden sm:inline">guest@kevin-portfolio: ~</span>
-            </div>
-            <span className="hidden sm:inline-flex items-center rounded-full border border-border px-2 py-0 text-[10px] text-muted-foreground">
-              v1.0
+    <section
+      aria-label="Terminal"
+      onClick={focusInput}
+      className={`flex h-full w-full flex-col overflow-hidden rounded-xl border border-border bg-deep ${
+        booted ? "animate-rise" : "opacity-0"
+      }`}
+    >
+      {/* Window bar */}
+      <div className="grid h-10 shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b border-border bg-card px-4 select-none">
+        <div className="flex gap-2" aria-hidden="true">
+          <span className="size-2.5 rounded-full bg-raised" />
+          <span className="size-2.5 rounded-full bg-raised" />
+          <span className="size-2.5 rounded-full bg-raised" />
+        </div>
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <TerminalIcon size={16} strokeWidth={1.5} />
+          <span className="hidden sm:inline">guest@kevin-portfolio: ~</span>
+        </div>
+        <div className="hidden items-center justify-end gap-3 text-xs text-muted-foreground sm:flex">
+          <span className="flex items-center gap-1.5">
+            <kbd className={KEYCAP}>Tab</kbd> complete
+          </span>
+          <span className="flex items-center gap-1.5">
+            <kbd className={KEYCAP}>⌃L</kbd> clear
+          </span>
+        </div>
+      </div>
+
+      {/* Screen */}
+      <div
+        ref={scrollRef}
+        role="log"
+        aria-live="polite"
+        aria-relevant="additions"
+        aria-label="Interactive command terminal"
+        className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:px-6 sm:py-5"
+      >
+        <div className="wrap-break-word font-mono text-[13px] leading-6 text-secondary-foreground sm:text-sm">
+          {lines.map((line) => (
+            <Line key={line.id} line={line} />
+          ))}
+
+          {/* Current input line */}
+          <div className="mt-2 flex items-center">
+            <span className="mr-2 whitespace-nowrap text-primary">
+              <span className="hidden sm:inline">{PROMPT}</span>
+              <span className="sm:hidden">{PROMPT_SHORT}</span>
             </span>
-          </div>
-
-          {/* Terminal Body */}
-          <div
-            ref={scrollRef}
-            role="log"
-            aria-live="polite"
-            aria-relevant="additions"
-            aria-label="Interactive command terminal"
-            className="flex-1 p-2.5 sm:p-4 overflow-y-auto overflow-x-hidden"
-          >
-            <div className="font-mono terminal-body-text text-xs sm:text-sm leading-relaxed wrap-break-word">
-              {lines.map((line) => (
-                <div
-                  key={line.id}
-                  className={`animate-fade-in${line.mobileOnly ? " sm:hidden" : line.desktopOnly ? " hidden sm:block" : ""}`}
-                >
-                  {line.type === "input" ? (
-                    <div className="text-primary">
-                      <span className="text-accent">{PROMPT}</span>{" "}
-                      <span className="text-foreground">
-                        {typeof line.content === "string" ? line.content.replace(PROMPT + " ", "") : ""}
-                      </span>
-                    </div>
-                  ) : (
-                    <div className={`${line.type === "error" ? "text-destructive" : "text-foreground"} mb-1`}>
-                      {typeof line.content === "string" ? parseOutput(line.content) : null}
-                    </div>
-                  )}
-                </div>
-              ))}
-
-              {/* Current Input Line */}
-              <div className="flex items-center mt-1">
-                <span className="text-accent mr-1.5 sm:mr-2 whitespace-nowrap text-xs sm:text-sm">
-                  <span className="hidden sm:inline">{PROMPT}</span>
-                  <span className="sm:hidden">{PROMPT_SHORT}</span>
+            <div className="relative min-w-0 flex-1">
+              <input
+                ref={inputRef}
+                type="text"
+                value={input}
+                onChange={handleChange}
+                onKeyDown={(e) => { if (e.key === "Enter") handleSubmit(input); else handleKeyDown(e); }}
+                className="w-full border-none bg-transparent font-mono text-[13px] text-foreground caret-primary outline-none placeholder:text-muted-foreground/70 sm:text-sm"
+                placeholder="help"
+                spellCheck={false}
+                autoComplete="off"
+                aria-label="Terminal input"
+              />
+              {suggestion && (
+                <span className="pointer-events-none absolute left-0 top-0 truncate font-mono text-[13px] text-transparent sm:text-sm">
+                  {input}<span className="text-muted-foreground/60">{suggestion.slice(input.length)}</span>
                 </span>
-                <div className="relative flex-1 min-w-0">
-                  <input
-                    ref={inputRef}
-                    type="text"
-                    value={input}
-                    onChange={handleChange}
-                    onKeyDown={(e) => { if (e.key === "Enter") handleSubmit(input); else handleKeyDown(e); }}
-                    className="w-full bg-transparent border-none outline-none font-mono text-xs sm:text-sm caret-primary text-foreground"
-                    placeholder="Type a command..."
-                    spellCheck={false}
-                    autoComplete="off"
-                    aria-label="Terminal input"
-                  />
-                  {suggestion && (
-                    <span className="absolute left-0 top-0 text-muted-foreground/40 font-mono text-xs sm:text-sm pointer-events-none truncate">
-                      {input}<span className="opacity-40">{suggestion.slice(input.length)}</span>
-                    </span>
-                  )}
-                </div>
-                <span className="terminal-cursor ml-0.5" />
-              </div>
+              )}
             </div>
           </div>
-      </Card>
-    </div>
+        </div>
+      </div>
+    </section>
   );
 }

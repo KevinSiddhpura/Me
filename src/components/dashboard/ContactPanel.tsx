@@ -3,7 +3,7 @@
 import PanelFrame from "./PanelFrame";
 import { CONTACT_CHANNELS } from "@/lib/content";
 import { useTerminal } from "@/context/TerminalContext";
-import { Radio, Mail } from "lucide-react";
+import { Radio } from "lucide-react";
 
 export default function ContactPanel({
   active,
@@ -19,36 +19,35 @@ export default function ContactPanel({
   return (
     <PanelFrame
       id="panel-contact"
-      title="Comms Uplink"
-      icon={<Radio size={14} className="text-primary" />}
+      title="Comms uplink"
+      icon={<Radio size={16} strokeWidth={1.5} />}
       active={active}
       className={className}
       bootDelayMs={bootDelayMs}
     >
-      <div className="space-y-3">
-        <ul className="space-y-1.5">
+      <div className="flex h-full flex-col gap-4">
+        <ul className="-mt-1">
           {CONTACT_CHANNELS.map((c) => (
             <li key={c.label}>
               <a
                 href={c.href}
                 target={c.href.startsWith("http") ? "_blank" : undefined}
                 rel={c.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                className="flex items-center gap-2 text-foreground hover:text-accent transition-colors"
+                className="group -mx-2 flex h-8 items-center gap-3 rounded-sm px-2 transition-colors duration-150 hover:bg-raised/60"
               >
-                <span aria-hidden="true">{c.icon}</span>
-                <span className="w-16 sm:w-20 shrink-0 text-muted-foreground uppercase tracking-wide text-[10px]">
-                  {c.label}
+                <span className="w-20 shrink-0 text-xs text-muted-foreground">{c.label}</span>
+                <span className="truncate text-secondary-foreground transition-colors duration-150 group-hover:text-foreground">
+                  {c.value}
                 </span>
-                <span className="truncate">{c.value}</span>
               </a>
             </li>
           ))}
         </ul>
         <button
           onClick={openContactModal}
-          className="flex w-full items-center justify-center gap-1.5 rounded-md border border-primary/60 bg-primary/10 py-2 font-semibold tracking-widest text-primary hover:bg-primary/20 transition-colors text-[10px] sm:text-[11px]"
+          className="mt-auto h-9 w-full rounded-lg bg-primary text-[13px] font-medium text-primary-foreground transition-[background-color,transform] duration-150 hover:bg-primary/90 active:scale-[0.98]"
         >
-          <Mail size={12} /> EMAIL ME
+          Write a message
         </button>
       </div>
     </PanelFrame>

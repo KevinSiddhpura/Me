@@ -5,10 +5,9 @@
 
 export type TerminalLine = {
   id: string;
-  type: "input" | "output" | "error";
+  /** "input" lines hold the command as typed; the prompt is rendered separately. */
+  type: "input" | "output";
   content: string;
-  prompt?: string;
-  projectsButtons?: { page: number; totalPages: number };
   mobileOnly?: boolean;
   desktopOnly?: boolean;
 };
@@ -20,10 +19,9 @@ export type Project = {
   github: string;
   stars?: number;
   language: string;
-  fork: boolean;
 };
 
-export type GithubRepo = {
+type GithubRepo = {
   name: string;
   description: string | null;
   stargazers_count: number;
@@ -83,11 +81,17 @@ export async function fetchGithubProfile(): Promise<GithubProfileStats | null> {
       return cachedProfile;
     } catch (error) {
       console.error("Failed to fetch GitHub profile:", error);
+      profileFetchPromise = null; // allow a retry on the next call
       return null;
     }
   })();
 
   return profileFetchPromise;
+}
+
+/** Synchronous peek at the cache, so callers can skip a "fetching" message. */
+export function getCachedProjects(): Project[] | null {
+  return cachedProjects;
 }
 
 /**
@@ -116,13 +120,12 @@ export async function fetchGithubProjects(): Promise<Project[]> {
           github: r.html_url,
           stars: r.stargazers_count,
           language: r.language || "N/A",
-          fork: r.fork,
         }));
 
       return cachedProjects;
     } catch (error) {
       console.error("Failed to fetch GitHub projects:", error);
-      cachedProjects = [];
+      fetchPromise = null; // don't pin the failure; the next call retries
       return [];
     }
   })();
@@ -135,11 +138,11 @@ export const PROJECTS_PER_PAGE = 2;
 /**
  * Pagination helper for projects display
  */
-export function getProjectsPage(projects: Project[], page: number) {
-  const totalPages = Math.max(1, Math.ceil(projects.length / PROJECTS_PER_PAGE));
+export function getProjectsPage(projects: Project[], page: number, perPage = PROJECTS_PER_PAGE) {
+  const totalPages = Math.max(1, Math.ceil(projects.length / perPage));
   const clampedPage = Math.min(Math.max(1, page), totalPages);
-  const start = (clampedPage - 1) * PROJECTS_PER_PAGE;
-  const pageProjects = projects.slice(start, start + PROJECTS_PER_PAGE);
+  const start = (clampedPage - 1) * perPage;
+  const pageProjects = projects.slice(start, start + perPage);
   return { projects: pageProjects, totalPages, page: clampedPage };
 }
 
@@ -170,7 +173,7 @@ export function formatProjectsOutput(projects: Project[], page: number) {
         `│  ${p.description}\n` +
         `│\n` +
         `│  Topics: ${p.tech.length ? p.tech.join(", ") : "none"}\n` +
-        `│  🔗 ${p.github}\n` +
+        `│  ${p.github}\n` +
         `└${"─".repeat(37)}`
       );
     })
@@ -178,7 +181,7 @@ export function formatProjectsOutput(projects: Project[], page: number) {
 
   let nav = "";
   if (totalPages > 1) {
-    nav += `\n\n  Page ${currentPage} of ${totalPages}  —  use buttons below`;
+    nav += `\n\n  Page ${currentPage} of ${totalPages}  —  type projects ${currentPage < totalPages ? currentPage + 1 : 1} for more`;
   }
 
   return header + projectCards + nav;

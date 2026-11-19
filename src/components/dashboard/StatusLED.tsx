@@ -1,37 +1,36 @@
 export type PanelStatus = "nominal" | "caution" | "alert" | "idle";
 
 const STATUS_DOT: Record<PanelStatus, string> = {
-  nominal: "bg-primary shadow-[0_0_6px_var(--primary)]",
-  caution: "bg-caution shadow-[0_0_6px_var(--caution)]",
-  alert: "bg-destructive shadow-[0_0_6px_var(--destructive)]",
+  nominal: "bg-primary",
+  caution: "bg-caution",
+  alert: "bg-destructive",
   idle: "bg-muted-foreground",
 };
 
 const STATUS_LABEL: Record<PanelStatus, string> = {
-  nominal: "NOMINAL",
-  caution: "CAUTION",
-  alert: "ALERT",
-  idle: "IDLE",
+  nominal: "Online",
+  caution: "In progress",
+  alert: "Alert",
+  idle: "Idle",
 };
 
+/**
+ * A small status dot. It only pulses when `live` is set, which is reserved
+ * for work that is actually in flight (a fetch, a send).
+ */
 export default function StatusLED({
   status,
-  showLabel = false,
+  live = false,
 }: {
   status: PanelStatus;
-  showLabel?: boolean;
+  live?: boolean;
 }) {
   return (
-    <span className="flex items-center gap-1.5">
+    <span className="inline-flex items-center">
       <span
         aria-hidden="true"
-        className={`h-1.5 w-1.5 rounded-full animate-pulse ${STATUS_DOT[status]}`}
+        className={`size-1.5 rounded-full ${STATUS_DOT[status]} ${live ? "animate-live" : ""}`}
       />
-      {showLabel && (
-        <span className="text-[9px] sm:text-[10px] tracking-widest text-muted-foreground">
-          {STATUS_LABEL[status]}
-        </span>
-      )}
       <span className="sr-only">{STATUS_LABEL[status]}</span>
     </span>
   );

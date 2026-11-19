@@ -20,9 +20,16 @@ function formatTime(date: Date, zone: string) {
 export default function MissionClock({ zone, label }: MissionClockProps) {
   const [now, setNow] = useState<Date | null>(null);
 
+  // First tick right away (no 1s "--:--:--" gap), then on each second
+  // boundary so the readout changes in step with the wall clock.
   useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(id);
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = () => {
+      setNow(new Date());
+      timer = setTimeout(tick, 1000 - (Date.now() % 1000));
+    };
+    timer = setTimeout(tick, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const time = now ? formatTime(now, zone) : "--:--:--";
