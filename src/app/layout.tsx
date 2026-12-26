@@ -54,7 +54,7 @@ const personJsonLd = {
     addressRegion: "Gujarat",
     addressCountry: "IN",
   },
-  sameAs: ["https://github.com/siddhpurakevin", "https://www.linkedin.com/in/siddhpurakevin/"],
+  sameAs: ["https://github.com/KevinSiddhpura", "https://www.linkedin.com/in/kevin-siddhpura/"],
 };
 
 export default function RootLayout({

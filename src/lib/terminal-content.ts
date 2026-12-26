@@ -38,14 +38,14 @@ Type help to list commands.
 export const BANNER_TEXT = `${BANNER_ART}
 
 ${INTRO}
-github.com/siddhpurakevin · siddhpurakevin@gmail.com
+github.com/KevinSiddhpura · siddhpurakevin@gmail.com
 `;
 
 export const BANNER_TEXT_SM = `
 Kevin Siddhpura
 Developer · Builder · Creator
 Rajkot, India
-github.com/siddhpurakevin
+github.com/KevinSiddhpura
 `;
 
 export const HELP_TEXT = `

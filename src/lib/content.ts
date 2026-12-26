@@ -85,8 +85,8 @@ export type ContactChannel = {
 
 export const CONTACT_CHANNELS: ContactChannel[] = [
   { label: "Email", value: "siddhpurakevin@gmail.com", href: "mailto:siddhpurakevin@gmail.com" },
-  { label: "GitHub", value: "github.com/siddhpurakevin", href: "https://github.com/siddhpurakevin" },
-  { label: "LinkedIn", value: "linkedin.com/in/siddhpurakevin", href: "https://www.linkedin.com/in/siddhpurakevin/" },
+  { label: "GitHub", value: "github.com/KevinSiddhpura", href: "https://github.com/KevinSiddhpura" },
+  { label: "LinkedIn", value: "linkedin.com/in/kevin-siddhpura", href: "https://www.linkedin.com/in/kevin-siddhpura/" },
   { label: "Website", value: "sh.kevinsidd.dev", href: "https://sh.kevinsidd.dev" },
   { label: "Discord", value: "kevinsidd.dev/dc", href: "https://kevinsidd.dev/dc" },
   { label: "Instagram", value: "@siddhpura.kevin", href: "https://instagram.com/siddhpura.kevin" },
