@@ -44,7 +44,7 @@ type GithubUserResponse = {
   created_at: string;
 };
 
-const GITHUB_USERNAME = "KevinSiddhpura";
+const GITHUB_USERNAME = "siddhpurakevin";
 const GITHUB_API = `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=30`;
 const GITHUB_PROFILE_API = `https://api.github.com/users/${GITHUB_USERNAME}`;
 
