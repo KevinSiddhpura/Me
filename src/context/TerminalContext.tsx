@@ -21,8 +21,8 @@ import {
 
 export type PanelId = "terminal" | "about" | "skills" | "projects" | "contact";
 
-const GITHUB_URL = "https://github.com/siddhpurakevin";
-const LINKEDIN_URL = "https://www.linkedin.com/in/siddhpurakevin/";
+const GITHUB_URL = "https://github.com/KevinSiddhpura";
+const LINKEDIN_URL = "https://www.linkedin.com/in/kevin-siddhpura/";
 
 type TerminalState = {
   lines: TerminalLine[];

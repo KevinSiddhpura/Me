@@ -10,8 +10,8 @@ type NavbarProps = {
 };
 
 const EXTERNAL = [
-  { label: "GitHub", href: "https://github.com/siddhpurakevin" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/siddhpurakevin/" },
+  { label: "GitHub", href: "https://github.com/KevinSiddhpura" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/kevin-siddhpura/" },
 ];
 
 const Navbar = React.memo(function Navbar({ onCommand }: NavbarProps) {
