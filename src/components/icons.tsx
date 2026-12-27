@@ -68,6 +68,8 @@ export const Close = ({ size }: Props) => (
 const SKILL_PATHS = {
   code: "M8 7l-5 5 5 5M16 7l5 5-5 5M13.500 5l-3 14",
   server: "M4 4h16v7H4zM4 13h16v7H4zM8 7.500h.01M8 16.500h.01",
+  bot: "M4 8h16v11H4zM12 8V4M9 12.500v2M15 12.500v2M1.500 12v3M22.500 12v3",
+  database: "M4 6a8 3 0 1 0 16 0a8 3 0 1 0-16 0M4 6v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0",
   window: "M3 5h18v14H3zM3 9.500h18M6.500 7.200h.01",
   shield: "M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5",
   device: "M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4",

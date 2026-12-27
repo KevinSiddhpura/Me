@@ -45,7 +45,7 @@ export function layoutWheels(width: number, height: number): { wheels: Wheel[]; 
   if (width < 900) {
     const u = Math.min(width * 0.16, height * 0.2);
     return {
-      tile: Math.round(Math.min(72, width * 0.145)),
+      tile: Math.round(Math.min(72, width * 0.135)),
       wheels: [
         wheel(0.27, 0.4, u * 1.1),
         wheel(0.53, 0.3, u * 0.45, -1),

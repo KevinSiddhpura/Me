@@ -72,7 +72,7 @@ export default function Home() {
             <div className="intro">
               <h2>What I&apos;ve built so far</h2>
               <p className="lead">
-                Software for clients who use it at work, open-source tools, and a few college projects. Ten in all.
+                Software for clients who use it at work, Discord bots, open-source tools, and a few college projects.
               </p>
             </div>
             <div className="cards">
@@ -92,7 +92,7 @@ export default function Home() {
           <section id="skills">
             <div className="intro">
               <h2>Mostly Node.js and TypeScript</h2>
-              <p className="lead">And whatever else the job needs, from the database to the screen.</p>
+              <p className="lead">From Discord bots to business software, and the databases behind them.</p>
             </div>
             <ul className="skills">
               {SKILLS.map((s) => (

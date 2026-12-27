@@ -61,6 +61,14 @@ const ART: Record<ProjectId, React.ReactNode> = {
       <circle cx="47" cy="50" r="2" fill="#ec3f96" stroke="none" />
     </>
   ),
+  "techno-bot": (
+    <>
+      <path d="M10 10h44a4 4 0 0 1 4 4v28a4 4 0 0 1-4 4H32L20 57V46H10a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4z" fill={CREAM} />
+      <rect x="13" y="17" width="15" height="22" rx="4" fill={INK} />
+      <path d="M23.500 22.500l-6 11" stroke={CREAM} strokeWidth="3" />
+      <path d="M35 23h16M35 33h10" strokeWidth="4" />
+    </>
+  ),
   djs14: (
     <>
       <path d="M32 14V7" />

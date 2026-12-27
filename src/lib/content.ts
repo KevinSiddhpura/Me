@@ -23,8 +23,9 @@ export type ProjectId =
   | "sk-industries"
   | "oxygen-classes"
   | "ncc-attendance"
-  | "devdrop"
+  | "techno-bot"
   | "djs14"
+  | "devdrop"
   | "rollcall"
   | "passcrypt"
   | "urban-mobility";
@@ -99,6 +100,28 @@ export const PROJECTS: Project[] = [
     image: { src: "/work/ncc.webp", alt: "The NCC attendance sign-in page" },
   },
   {
+    id: "techno-bot",
+    wide: true,
+    name: "Techno Bot",
+    kind: "Discord bot",
+    summary:
+      "Runs a whole Discord server: moderation, tickets, applications, giveaways, voice rooms and logging, all set up from inside Discord.",
+    status: "Private",
+    tags: ["discord.js", "TypeScript", "Bun", "MongoDB", "Docker"],
+    color: "#f2d024",
+  },
+  {
+    id: "djs14",
+    wide: true,
+    name: "djs14",
+    kind: "Bot template",
+    summary: "A starting point for Discord bots, with slash commands, buttons, menus, pop-up forms and an addon system.",
+    status: "Open source",
+    tags: ["discord.js", "Node.js", "SQLite"],
+    color: "#6d5df6",
+    link: { label: "View djs14", href: "https://github.com/KevinSiddhpura/djs14" },
+  },
+  {
     id: "devdrop",
     wide: true,
     name: "devdrop",
@@ -108,17 +131,6 @@ export const PROJECTS: Project[] = [
     tags: ["Node.js", "Express"],
     color: "#ec3f96",
     link: { label: "View devdrop", href: "https://github.com/KevinSiddhpura/devdrop" },
-  },
-  {
-    id: "djs14",
-    wide: true,
-    name: "djs14",
-    kind: "Bot template",
-    summary: "A starting point for Discord bots, with commands, events and an addon system.",
-    status: "Open source",
-    tags: ["discord.js", "Node.js"],
-    color: "#6d5df6",
-    link: { label: "View djs14", href: "https://github.com/KevinSiddhpura/djs14" },
   },
   {
     id: "rollcall",
@@ -157,9 +169,15 @@ export const PROJECTS: Project[] = [
 
 export const SKILLS = [
   { icon: "code", title: "Languages", text: "TypeScript, JavaScript, Python, Java and C++." },
-  { icon: "server", title: "Backend and data", text: "Node.js and Express, with MongoDB and SQL behind them." },
+  {
+    icon: "bot",
+    title: "Discord bots",
+    text: "discord.js bots for moderation, tickets and giveaways, run with slash commands, buttons, menus and pop-up forms.",
+  },
+  { icon: "server", title: "Backend", text: "Node.js, Bun and Express." },
+  { icon: "database", title: "Databases", text: "MongoDB, MySQL and PostgreSQL." },
   { icon: "window", title: "Front end", text: "React, Next.js and Tailwind CSS." },
-  { icon: "device", title: "Beyond the browser", text: "Electron desktop apps, Android apps, Discord bots and ESP32 boards." },
+  { icon: "device", title: "Beyond the browser", text: "Electron desktop apps, Android apps and ESP32 boards." },
   { icon: "ship", title: "Shipping", text: "Git, Docker, Linux and Google Cloud." },
   { icon: "shield", title: "Exploring now", text: "More cloud technologies, and cybersecurity." },
 ] as const;
