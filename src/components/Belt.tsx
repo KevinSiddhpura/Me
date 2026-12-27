@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PROJECTS } from "@/lib/content";
-import { beltPath, layoutWheels, type Wheel } from "@/lib/belt";
+import { layoutWheels, makeBelt, type Belt as BeltLine, type Wheel } from "@/lib/belt";
 import ProjectArt from "./ProjectArt";
 
 const CRUISE = 46; // px per second
@@ -11,7 +11,7 @@ const TEETH = 12;
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-type Machine = { width: number; height: number; wheels: Wheel[]; tile: number; path: string };
+type Machine = { width: number; height: number; wheels: Wheel[]; tile: number; belt: BeltLine };
 
 /**
  * The hero machine: a belt that carries the projects around a set of wheels.
@@ -19,7 +19,6 @@ type Machine = { width: number; height: number; wheels: Wheel[]; tile: number; p
  */
 export default function Belt() {
   const box = useRef<HTMLDivElement>(null);
-  const pathRef = useRef<SVGPathElement>(null);
   const teethRef = useRef<SVGPathElement>(null);
   const wheelRefs = useRef<(SVGGElement | null)[]>([]);
   const tileRefs = useRef<(HTMLAnchorElement | null)[]>([]);
@@ -32,6 +31,7 @@ export default function Belt() {
 
   const [machine, setMachine] = useState<Machine | null>(null);
   const [stopped, setStopped] = useState(false);
+  const [drawn, setDrawn] = useState(false);
 
   useIsoLayoutEffect(() => {
     const el = box.current!;
@@ -39,7 +39,7 @@ export default function Belt() {
       const { width, height } = el.getBoundingClientRect();
       if (!width || !height) return;
       const { wheels, tile } = layoutWheels(width, height);
-      setMachine({ width, height, wheels, tile, path: beltPath(wheels) });
+      setMachine({ width, height, wheels, tile, belt: makeBelt(wheels) });
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -56,9 +56,8 @@ export default function Belt() {
   }, []);
 
   useIsoLayoutEffect(() => {
-    const path = pathRef.current;
-    if (!machine || !path) return;
-    const length = path.getTotalLength();
+    if (!machine) return;
+    const { length, at } = machine.belt;
     // A whole number of teeth, so the pattern has no seam.
     const pitch = length / Math.round(length / TEETH);
     teethRef.current!.style.strokeDasharray = `3 ${pitch - 3}`;
@@ -72,11 +71,9 @@ export default function Belt() {
       });
       tileRefs.current.forEach((tile, i) => {
         if (!tile) return;
-        const at = (((s + (length * i) / PROJECTS.length) % length) + length) % length;
-        const p = path.getPointAtLength(at);
-        const q = path.getPointAtLength((at + 6) % length);
+        const p = at((((s + (length * i) / PROJECTS.length) % length) + length) % length);
         // Lean into slopes without ever turning upside down.
-        const lean = Math.sin(Math.atan2(q.y - p.y, q.x - p.x)) * 9;
+        const lean = Math.sin(p.angle) * 9;
         tile.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -50%) rotate(${lean}deg)`;
       });
     };
@@ -161,8 +158,9 @@ export default function Belt() {
     <div className="belt" ref={box} onPointerDown={onPointerDown} data-ready={machine ? "" : undefined}>
       {machine && (
         <svg width={machine.width} height={machine.height} aria-hidden="true">
+          {/* Draws the belt in once. It is dropped after that, because a mask makes every frame dearer. */}
           <mask id="belt-draw" maskUnits="userSpaceOnUse" x="-50" y="-50" width={machine.width + 100} height={machine.height + 100}>
-            <path className="belt-draw" d={machine.path} pathLength={1} />
+            <path className="belt-draw" d={machine.belt.path} pathLength={1} onAnimationEnd={() => setDrawn(true)} />
           </mask>
           {machine.wheels.map((w, i) => (
             <g key={i} ref={(el) => void (wheelRefs.current[i] = el)}>
@@ -186,9 +184,9 @@ export default function Belt() {
               </g>
             </g>
           ))}
-          <g mask="url(#belt-draw)">
-            <path className="belt-edge" d={machine.path} ref={pathRef} />
-            <path className="belt-teeth" d={machine.path} ref={teethRef} />
+          <g mask={drawn ? undefined : "url(#belt-draw)"}>
+            <path className="belt-edge" d={machine.belt.path} />
+            <path className="belt-teeth" d={machine.belt.path} ref={teethRef} />
           </g>
         </svg>
       )}

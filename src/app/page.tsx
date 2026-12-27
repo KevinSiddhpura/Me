@@ -120,6 +120,9 @@ export default function Home() {
         <div className="contact-mail">
           <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
           <CopyEmail />
+          <a className="button on-band" href={PROFILE_LINKS.linkedin} target="_blank" rel="noopener noreferrer">
+            <LinkedIn size={18} /> Connect on LinkedIn
+          </a>
         </div>
         <div className="foot">
           <Mark size={30} />

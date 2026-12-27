@@ -763,16 +763,23 @@ button {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 18px 32px;
+  gap: 18px 14px;
   margin: 44px 0 clamp(72px, 16vh, 150px);
 }
 
-.contact-mail a {
+.contact-mail > a:first-child {
   font-size: clamp(21px, 2.6vw, 38px);
+  margin-right: 18px;
   font-weight: 650;
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.2em;
+}
+
+.on-band {
+  background: transparent;
+  border-color: currentColor;
+  color: inherit;
 }
 
 .contact-copy {
