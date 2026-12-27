@@ -2,18 +2,18 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Kevin Siddhpura | Mission Control",
-    short_name: "Mission Control",
-    description: "Interactive terminal portfolio of Kevin Siddhpura.",
+    name: "Kevin Siddhpura",
+    short_name: "Kevin",
+    description: "Apps, websites and tools built by Kevin Siddhpura.",
     start_url: "/",
     display: "standalone",
-    background_color: "#0d1117",
-    theme_color: "#0d1117",
+    background_color: "#eef1ed",
+    theme_color: "#eef1ed",
     icons: [
       {
-        src: "/favicon.ico",
+        src: "/icon.svg",
         sizes: "any",
-        type: "image/x-icon",
+        type: "image/svg+xml",
       },
     ],
   };

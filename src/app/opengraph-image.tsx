@@ -1,10 +1,11 @@
 import { ImageResponse } from "next/og";
+import { PROJECTS } from "@/lib/content";
 
-export const alt = "Kevin Siddhpura | Mission Control";
+export const alt = "Kevin Siddhpura. I build things that actually work.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default async function OpengraphImage() {
+export default function OpengraphImage() {
   return new ImageResponse(
     (
       <div
@@ -13,23 +14,20 @@ export default async function OpengraphImage() {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: "#141415",
-          color: "#ededed",
-          fontFamily: "monospace",
+          justifyContent: "space-between",
+          padding: 72,
+          backgroundColor: "#eef1ed",
+          color: "#10170f",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 24 }}>
-          <div style={{ width: 12, height: 12, borderRadius: "50%", backgroundColor: "#3fb950", display: "flex" }} />
-          <div style={{ fontSize: 28, color: "#85858b", display: "flex" }}>Mission control</div>
+        <div style={{ display: "flex", alignItems: "center", position: "relative" }}>
+          {PROJECTS.slice(0, 6).map((p) => (
+            <div key={p.id} style={{ width: 128, height: 128, borderRadius: 30, marginRight: 56, backgroundColor: p.color, display: "flex" }} />
+          ))}
         </div>
-        <div style={{ fontSize: 72, fontWeight: 500, display: "flex" }}>
-          <span style={{ color: "#3fb950", marginRight: 24 }}>$</span>
-          <span>Kevin Siddhpura</span>
-        </div>
-        <div style={{ fontSize: 28, color: "#a1a1a6", marginTop: 20, display: "flex" }}>
-          Developer · Builder · Creator
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ fontSize: 120, letterSpacing: -5, lineHeight: 1, display: "flex" }}>Kevin Siddhpura</div>
+          <div style={{ fontSize: 38, marginTop: 28, display: "flex" }}>I build things that actually work.</div>
         </div>
       </div>
     ),

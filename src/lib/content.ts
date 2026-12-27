@@ -1,122 +1,171 @@
-// Structured portfolio data. Single source of truth for anything the
-// dashboard panels render as gauges/rows — the terminal's ASCII-art
-// equivalents (SKILLS_TEXT, CONTACT_TEXT in terminal-commands.ts) are
-// derived from this data via the format* helpers below, so the CLI output
-// and the dashboard panels can never drift apart.
+export const SITE_URL = "https://sh.kevinsidd.dev";
+export const EMAIL = "siddhpurakevin@gmail.com";
 
-export type SkillLevel = "Expert" | "Advanced" | "Intermediate";
+export const PROFILE_LINKS = {
+  github: "https://github.com/KevinSiddhpura",
+  linkedin: "https://www.linkedin.com/in/kevin-siddhpura/",
+  discord: "https://kevinsidd.dev/dc",
+  instagram: "https://instagram.com/siddhpura.kevin",
+};
 
-export type SkillItem = { name: string; level: SkillLevel; value: number };
+/** The page's sections, in order. */
+export const SECTIONS = [
+  { id: "top", nav: "Home" },
+  { id: "projects", nav: "Projects" },
+  { id: "skills", nav: "Skills" },
+  { id: "about", nav: "About" },
+  { id: "contact", nav: "Contact" },
+];
 
-export type SkillCategory = { category: string; items: SkillItem[] };
+export type ProjectId =
+  | "mongoman"
+  | "sk-erp"
+  | "sk-industries"
+  | "oxygen-classes"
+  | "ncc-attendance"
+  | "djs14"
+  | "devdrop"
+  | "rollcall"
+  | "passcrypt"
+  | "urban-mobility";
 
-export const SKILLS: SkillCategory[] = [
+export type Project = {
+  id: ProjectId;
+  name: string;
+  kind: string;
+  summary: string;
+  status: string;
+  tags: string[];
+  color: string;
+  /** Takes two columns in the grid. */
+  wide?: boolean;
+  link?: { label: string; href: string };
+  image?: { src: string; alt: string };
+};
+
+export const PROJECTS: Project[] = [
   {
-    category: "Languages",
-    items: [
-      { name: "TypeScript", level: "Expert", value: 80 },
-      { name: "JavaScript", level: "Expert", value: 80 },
-      { name: "Java", level: "Advanced", value: 60 },
-      { name: "SQL", level: "Advanced", value: 60 },
-      { name: "Python", level: "Advanced", value: 60 },
-    ],
+    id: "mongoman",
+    wide: true,
+    name: "MongoMan",
+    kind: "Database app",
+    summary: "A free Windows app for MongoDB. Move databases with live sync, keep backups and watch server health.",
+    status: "Open source",
+    tags: ["Electron", "Node.js", "MongoDB"],
+    color: "#3b82f6",
+    link: { label: "Visit MongoMan", href: "https://kevinsiddhpura.github.io/MongoMan/" },
+    image: { src: "/work/mongoman-explore.webp", alt: "MongoMan showing open orders in a table" },
   },
   {
-    category: "Backend",
-    items: [
-      { name: "Node.js", level: "Expert", value: 80 },
-      { name: "Express", level: "Expert", value: 80 },
-      { name: "REST APIs", level: "Expert", value: 80 },
-    ],
+    id: "sk-erp",
+    name: "S.K. ERP",
+    kind: "Client work",
+    summary: "Replaced a manufacturer's spreadsheets for stock, orders and GST invoices. The team uses it daily.",
+    status: "In daily use",
+    tags: ["Private"],
+    color: "#ee5a3a",
   },
   {
-    category: "Tools & DevOps",
-    items: [
-      { name: "Git/GitHub", level: "Expert", value: 80 },
-      { name: "Docker", level: "Advanced", value: 60 },
-      { name: "Google Cloud", level: "Advanced", value: 60 },
-      { name: "Linux", level: "Advanced", value: 60 },
-    ],
+    id: "sk-industries",
+    name: "S.K. Industries",
+    kind: "Client work",
+    summary: "Company site and product catalogue for a maker of pipe machinery, with an admin panel.",
+    status: "Live",
+    tags: ["Website", "Admin panel"],
+    color: "#f5a71b",
+    link: { label: "Visit S.K. Industries", href: "https://skindustry.in/" },
+    image: { src: "/work/ski.webp", alt: "The S.K. Industries home page" },
+  },
+  {
+    id: "oxygen-classes",
+    name: "Oxygen Classes",
+    kind: "Client work",
+    summary: "A site for a coaching institute in Rajkot that its own staff can edit.",
+    status: "In progress",
+    tags: ["Website", "Editable"],
+    color: "#7cb518",
+    link: { label: "Open the demo", href: "https://demo.oxygenclasses.com/" },
+    image: { src: "/work/oxygen.webp", alt: "The Oxygen Classes home page" },
+  },
+  {
+    id: "ncc-attendance",
+    name: "NCC Attendance",
+    kind: "Web app",
+    summary: "Parade attendance and reports for NCC units. Cadets can check their own record.",
+    status: "Live",
+    tags: ["Reports", "Roll call"],
+    color: "#d11a43",
+    link: { label: "Visit NCC Attendance", href: "https://nccvvp.kevinsidd.dev/" },
+    image: { src: "/work/ncc.webp", alt: "The NCC attendance sign-in page" },
+  },
+  {
+    id: "djs14",
+    wide: true,
+    name: "djs14",
+    kind: "Bot template",
+    summary: "A starting point for Discord bots, with slash commands, buttons, menus, pop-up forms and an addon system.",
+    status: "Open source",
+    tags: ["discord.js", "Node.js", "SQLite"],
+    color: "#6d5df6",
+    link: { label: "View djs14", href: "https://github.com/KevinSiddhpura/djs14" },
+  },
+  {
+    id: "devdrop",
+    wide: true,
+    name: "devdrop",
+    kind: "File server",
+    summary: "A file server you host yourself. Streams uploads straight to disk and works with ShareX.",
+    status: "Open source",
+    tags: ["Node.js", "Express"],
+    color: "#ec3f96",
+    link: { label: "View devdrop", href: "https://github.com/KevinSiddhpura/devdrop" },
+  },
+  {
+    id: "rollcall",
+    name: "RollCall",
+    kind: "Mobile app",
+    summary: "Attendance for classrooms that works offline and syncs when you sign in. A college project.",
+    status: "Open source",
+    tags: ["React Native", "SQLite"],
+    color: "#10b981",
+    link: { label: "View RollCall", href: "https://github.com/KevinSiddhpura/RollCall" },
+  },
+  {
+    id: "passcrypt",
+    name: "Passcrypt",
+    kind: "Desktop app",
+    summary: "An offline password manager with an encrypted vault. A college project built by a team of three.",
+    status: "Open source",
+    tags: ["Java", "JavaFX"],
+    color: "#8b2fa8",
+    link: { label: "View Passcrypt", href: "https://github.com/KevinSiddhpura/passcrypt" },
+    image: { src: "/work/passcrypt.webp", alt: "The password generator in Passcrypt" },
+  },
+  {
+    id: "urban-mobility",
+    wide: true,
+    name: "Urban Mobility",
+    kind: "Data analysis",
+    summary: "What two years of bike-sharing data say about when and how people ride.",
+    status: "Open source",
+    tags: ["Python", "Pandas"],
+    color: "#12a5c4",
+    link: { label: "Read the analysis", href: "https://github.com/KevinSiddhpura/urban-mobility-data-analysis" },
+    image: { src: "/work/urban.webp", alt: "Average bike rentals by hour, peaking at 5 pm" },
   },
 ];
 
-export const ADDITIONAL_SKILLS = ["MongoDB", "Android App Development", "Discord Bots"];
-
-export const AI_SKILL: SkillItem = { name: "AI-Assisted Development", level: "Expert", value: 80 };
-
-const BAR_WIDTH = 20;
-
-function renderBar(value: number): string {
-  const filled = Math.round((value / 100) * BAR_WIDTH);
-  return "█".repeat(filled) + "░".repeat(BAR_WIDTH - filled);
-}
-
-export function formatSkillsText(): string {
-  const sections = SKILLS.map(({ category, items }) => {
-    const rows = items
-      .map((s) => `  ${s.name.padEnd(14)}${renderBar(s.value)}  ${s.level}`)
-      .join("\n");
-    return `${category}:\n${rows}`;
-  }).join("\n\n");
-
-  return `
-╔══════════════════════════╗
-║          SKILLS          ║
-╚══════════════════════════╝
-
-${sections}
-
-Also experienced with:
-  ${ADDITIONAL_SKILLS.join(" · ")}
-
-AI and tooling:
-  ${renderBar(AI_SKILL.value)}  ${AI_SKILL.name}
-
-  This portfolio was built with AI-assisted development,
-  from first sketch to deployment.
-`;
-}
-
-export type ContactChannel = {
-  label: string;
-  value: string;
-  href: string;
-};
-
-export const CONTACT_CHANNELS: ContactChannel[] = [
-  { label: "Email", value: "siddhpurakevin@gmail.com", href: "mailto:siddhpurakevin@gmail.com" },
-  { label: "GitHub", value: "github.com/KevinSiddhpura", href: "https://github.com/KevinSiddhpura" },
-  { label: "LinkedIn", value: "linkedin.com/in/kevin-siddhpura", href: "https://www.linkedin.com/in/kevin-siddhpura/" },
-  { label: "Website", value: "sh.kevinsidd.dev", href: "https://sh.kevinsidd.dev" },
-  { label: "Discord", value: "kevinsidd.dev/dc", href: "https://kevinsidd.dev/dc" },
-  { label: "Instagram", value: "@siddhpura.kevin", href: "https://instagram.com/siddhpura.kevin" },
-];
-
-export function formatContactText(): string {
-  const rows = CONTACT_CHANNELS.map((c) => `  ${c.label.padEnd(12)}${c.value}`).join("\n");
-
-  return `
-╔══════════════════════════╗
-║         CONTACT          ║
-╚══════════════════════════╝
-
-${rows}
-
-Based in Rajkot, Gujarat, India.
-Open to new projects, ideas and work.
-
-Type github or linkedin to open a profile in a new tab.
-`;
-}
-
-export const PROFILE = {
-  name: "Kevin Siddhpura",
-  email: "siddhpurakevin@gmail.com",
-  tagline: "A random Node.js guy in this world of blunder.",
-  focusAreas: [
-    "AI-assisted development workflows",
-    "Prompt engineering and tool use",
-    "Shipping faster without cutting corners",
-  ],
-  quote: "learning to move faster with AI — not just using it, but thinking with it.",
-};
+export const SKILLS = [
+  { icon: "code", title: "Languages", text: "TypeScript, JavaScript, Python, Java and C++." },
+  {
+    icon: "bot",
+    title: "Discord bots",
+    text: "discord.js bots for moderation, tickets and giveaways, run with slash commands, buttons, menus and pop-up forms.",
+  },
+  { icon: "server", title: "Backend", text: "Node.js, Bun and Express." },
+  { icon: "database", title: "Databases", text: "MongoDB, MySQL and PostgreSQL." },
+  { icon: "window", title: "Front end", text: "React, Next.js and Tailwind CSS." },
+  { icon: "device", title: "Beyond the browser", text: "Electron desktop apps, Android apps and ESP32 boards." },
+  { icon: "ship", title: "Shipping", text: "Git, Docker, Linux and Google Cloud." },
+  { icon: "shield", title: "Exploring now", text: "More cloud technologies, and cybersecurity." },
+] as const;
