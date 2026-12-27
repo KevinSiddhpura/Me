@@ -1,28 +1,30 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono } from "next/font/google";
+import { Mona_Sans } from "next/font/google";
+import { MotionConfig } from "motion/react";
+import { SITE_URL } from "@/lib/content";
 import "./globals.css";
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const mona = Mona_Sans({
+  variable: "--font-mona",
   subsets: ["latin"],
+  axes: ["wdth"],
 });
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
+  themeColor: "#edeff3",
 };
 
-const SITE_URL = "https://sh.kevinsidd.dev";
-const TITLE = "Kevin Siddhpura | Mission Control";
+const TITLE = "Kevin Siddhpura, developer";
 const DESCRIPTION =
-  "Welcome to the mission control center of Kevin Siddhpura's portfolio terminal. Explore projects, skills, and contact information through an interactive command-line interface. Type 'help' for available commands.";
+  "Kevin Siddhpura builds apps, websites and tools that actually work. Computer Engineering student in Rajkot, India, open to internships and freelance work.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: TITLE,
   description: DESCRIPTION,
-  keywords: ["portfolio", "developer", "kevin siddhpura", "terminal", "nextjs", "react"],
+  keywords: ["portfolio", "developer", "kevin siddhpura", "Node.js", "TypeScript", "Rajkot"],
   alternates: {
     canonical: "/",
   },
@@ -63,13 +65,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${geistMono.variable} dark`}>
+    <html lang="en" className={mona.variable}>
       <body className="antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
-        {children}
+        <MotionConfig reducedMotion="user">{children}</MotionConfig>
       </body>
     </html>
   );
