@@ -676,11 +676,11 @@ button {
 .next {
   display: flex;
   flex-direction: column;
-  grid-column: 1 / -1;
+  grid-column: span 2;
   align-items: flex-start;
   justify-content: flex-end;
   gap: 14px;
-  padding: 72px 40px 40px;
+  padding: 40px 28px 28px;
   background: var(--bg);
 }
 
@@ -893,7 +893,8 @@ button {
   .cards {
     grid-template-columns: minmax(0, 1fr);
   }
-  .card-wide {
+  .card-wide,
+  .next {
     grid-column: auto;
   }
   .card,

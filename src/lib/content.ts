@@ -23,7 +23,6 @@ export type ProjectId =
   | "sk-industries"
   | "oxygen-classes"
   | "ncc-attendance"
-  | "techno-bot"
   | "djs14"
   | "devdrop"
   | "rollcall"
@@ -98,17 +97,6 @@ export const PROJECTS: Project[] = [
     color: "#d11a43",
     link: { label: "Visit NCC Attendance", href: "https://nccvvp.kevinsidd.dev/" },
     image: { src: "/work/ncc.webp", alt: "The NCC attendance sign-in page" },
-  },
-  {
-    id: "techno-bot",
-    wide: true,
-    name: "Techno Bot",
-    kind: "Discord bot",
-    summary:
-      "Runs a whole Discord server: moderation, tickets, applications, giveaways, voice rooms and logging, all set up from inside Discord.",
-    status: "Private",
-    tags: ["discord.js", "TypeScript", "Bun", "MongoDB", "Docker"],
-    color: "#f2d024",
   },
   {
     id: "djs14",

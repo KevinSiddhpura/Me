@@ -11,13 +11,6 @@ const CODE: Partial<Record<Project["id"], string>> = {
     --data-binary @photo.png
 
 { "url": "your-domain.com/files/photo.png" }`,
-  "techno-bot": `/setup         every feature on one page
-/moderation    warn, time out, ban
-/ticket        add people, rename, close
-/giveaway      start, end, reroll
-/applications  build forms, see answers
-/voicerooms    temporary rooms to talk
-/automod       stop spam and invites`,
   djs14: `new Command({
   name: "ping",
   category: "General",
