@@ -1,19 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Mona_Sans } from "next/font/google";
-import { MotionConfig } from "motion/react";
+import { Archivo, Geist_Mono, Instrument_Serif, Inter } from "next/font/google";
 import { SITE_URL } from "@/lib/content";
 import "./globals.css";
 
-const mona = Mona_Sans({
-  variable: "--font-mona",
-  subsets: ["latin"],
-  axes: ["wdth"],
-});
+const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"] });
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
+const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"] });
+const serif = Instrument_Serif({ variable: "--font-serif", subsets: ["latin"], weight: "400", style: "italic" });
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#edeff3",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f2f1ee" },
+    { media: "(prefers-color-scheme: dark)", color: "#121316" },
+  ],
 };
 
 const TITLE = "Kevin Siddhpura, developer";
@@ -44,6 +45,8 @@ export const metadata: Metadata = {
   },
 };
 
+const THEME_SCRIPT = `try{var t=localStorage.getItem("theme")}catch(e){}document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")`;
+
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
@@ -65,13 +68,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={mona.variable}>
+    <html lang="en" className={`${archivo.variable} ${inter.variable} ${mono.variable} ${serif.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Sets the theme before the first paint, so the page never flashes. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
-        <MotionConfig reducedMotion="user">{children}</MotionConfig>
+        {children}
       </body>
     </html>
   );
