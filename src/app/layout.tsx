@@ -1,19 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Geist_Mono, Instrument_Serif, Inter } from "next/font/google";
+import { Geist_Mono, Mona_Sans } from "next/font/google";
 import { SITE_URL } from "@/lib/content";
 import "./globals.css";
 
-const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"] });
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
+const mona = Mona_Sans({ variable: "--font-mona", subsets: ["latin"], axes: ["wdth"] });
 const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"] });
-const serif = Instrument_Serif({ variable: "--font-serif", subsets: ["latin"], weight: "400", style: "italic" });
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f2f1ee" },
-    { media: "(prefers-color-scheme: dark)", color: "#121316" },
+    { media: "(prefers-color-scheme: light)", color: "#eef1ed" },
+    { media: "(prefers-color-scheme: dark)", color: "#101512" },
   ],
 };
 
@@ -68,7 +66,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${archivo.variable} ${inter.variable} ${mono.variable} ${serif.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${mona.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         {/* Sets the theme before the first paint, so the page never flashes. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

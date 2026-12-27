@@ -22,18 +22,40 @@ const CODE: Partial<Record<Project["id"], string>> = {
 });`,
 };
 
-export default function ProjectCard({ project, number }: { project: Project; number: number }) {
-  const { id, name, kind, summary, status, tags, link, image, color } = project;
+export default function ProjectCard({ project }: { project: Project }) {
+  const { id, name, kind, summary, status, tags, link, image, color, wide } = project;
   const code = CODE[id];
   return (
-    <article id={id} className="card" style={{ "--color": color } as React.CSSProperties}>
-      <div className="card-head label">
-        <span className="card-number">{String(number).padStart(2, "0")}</span>
-        <span>{kind}</span>
+    <article
+      id={id}
+      className={wide ? "card card-wide" : "card"}
+      style={{ "--color": color } as React.CSSProperties}
+      data-linked={link ? "" : undefined}
+    >
+      <div className="card-head">
+        <span className="tile">
+          <ProjectArt id={id} />
+        </span>
+        <div>
+          <h3>{name}</h3>
+          <p className="label">{kind}</p>
+        </div>
       </div>
+      <p className="card-summary">{summary}</p>
+      <ul className="tags">
+        <li className="tag-status">{status}</li>
+        {tags.map((t) => (
+          <li key={t}>{t}</li>
+        ))}
+      </ul>
       <div className="card-media" data-reveal="">
         {image ? (
-          <Image src={image.src} alt={image.alt} fill sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 25vw" />
+          <Image
+            src={image.src}
+            alt={image.alt}
+            fill
+            sizes={wide ? "(max-width: 1240px) 100vw, 50vw" : "(max-width: 700px) 100vw, (max-width: 1240px) 50vw, 25vw"}
+          />
         ) : code ? (
           <pre>{code}</pre>
         ) : (
@@ -42,27 +64,12 @@ export default function ProjectCard({ project, number }: { project: Project; num
           </div>
         )}
       </div>
-      <div className="card-body">
-        <span className="tile">
-          <ProjectArt id={id} />
-        </span>
-        <h3>
-          {name[0]}
-          <span>{name[1]}</span>
-        </h3>
-        <p>{summary}</p>
-        <ul className="tags">
-          <li className="tag-status">{status}</li>
-          {tags.map((t) => (
-            <li key={t}>{t}</li>
-          ))}
-        </ul>
-        {link && (
-          <a className="card-link label" href={link.href} target="_blank" rel="noopener noreferrer">
-            {link.label} <Arrow size={13} />
-          </a>
-        )}
-      </div>
+      {link && (
+        <a className="card-link" href={link.href} target="_blank" rel="noopener noreferrer">
+          {link.label}
+          <Arrow size={16} />
+        </a>
+      )}
     </article>
   );
 }

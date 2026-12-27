@@ -8,14 +8,13 @@ export const PROFILE_LINKS = {
   instagram: "https://instagram.com/siddhpura.kevin",
 };
 
-/** The page's sections, in order. `index` is the name in the scroll index. */
+/** The page's sections, in order. */
 export const SECTIONS = [
-  { id: "top", index: "Kevinsidd", nav: "Home" },
-  { id: "projects", index: "Projects", nav: "Projects" },
-  { id: "lineup", index: "Lineup", nav: "Lineup" },
-  { id: "skills", index: "Skills", nav: "Skills" },
-  { id: "about", index: "About", nav: "About" },
-  { id: "contact", index: "Contact", nav: "Contact" },
+  { id: "top", nav: "Home" },
+  { id: "projects", nav: "Projects" },
+  { id: "skills", nav: "Skills" },
+  { id: "about", nav: "About" },
+  { id: "contact", nav: "Contact" },
 ];
 
 export type ProjectId =
@@ -32,21 +31,23 @@ export type ProjectId =
 
 export type Project = {
   id: ProjectId;
-  /** Two halves: the second is set in the project's color. */
-  name: [string, string];
+  name: string;
   kind: string;
   summary: string;
   status: string;
   tags: string[];
   color: string;
+  /** Takes two columns in the grid. */
+  wide?: boolean;
   link?: { label: string; href: string };
-  image?: { src: string; alt: string; fit?: "contain" };
+  image?: { src: string; alt: string };
 };
 
 export const PROJECTS: Project[] = [
   {
     id: "mongoman",
-    name: ["Mongo", "Man"],
+    wide: true,
+    name: "MongoMan",
     kind: "Database app",
     summary: "A free Windows app for MongoDB. Move databases with live sync, keep backups and watch server health.",
     status: "Open source",
@@ -57,7 +58,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "sk-erp",
-    name: ["S.K. ", "ERP"],
+    name: "S.K. ERP",
     kind: "Client work",
     summary: "Replaced a manufacturer's spreadsheets for stock, orders and GST invoices. The team uses it daily.",
     status: "In daily use",
@@ -66,7 +67,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "sk-industries",
-    name: ["S.K. ", "Industries"],
+    name: "S.K. Industries",
     kind: "Client work",
     summary: "Company site and product catalogue for a maker of pipe machinery, with an admin panel.",
     status: "Live",
@@ -77,7 +78,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "oxygen-classes",
-    name: ["Oxygen ", "Classes"],
+    name: "Oxygen Classes",
     kind: "Client work",
     summary: "A site for a coaching institute in Rajkot that its own staff can edit.",
     status: "In progress",
@@ -88,7 +89,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "ncc-attendance",
-    name: ["NCC ", "Attendance"],
+    name: "NCC Attendance",
     kind: "Web app",
     summary: "Parade attendance and reports for NCC units. Cadets can check their own record.",
     status: "Live",
@@ -99,7 +100,8 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "devdrop",
-    name: ["dev", "drop"],
+    wide: true,
+    name: "devdrop",
     kind: "File server",
     summary: "A file server you host yourself. Streams uploads straight to disk and works with ShareX.",
     status: "Open source",
@@ -109,7 +111,8 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "djs14",
-    name: ["djs", "14"],
+    wide: true,
+    name: "djs14",
     kind: "Bot template",
     summary: "A starting point for Discord bots, with commands, events and an addon system.",
     status: "Open source",
@@ -119,7 +122,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "rollcall",
-    name: ["Roll", "Call"],
+    name: "RollCall",
     kind: "Mobile app",
     summary: "Attendance for classrooms that works offline and syncs when you sign in. A college project.",
     status: "Open source",
@@ -129,7 +132,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "passcrypt",
-    name: ["Pass", "crypt"],
+    name: "Passcrypt",
     kind: "Desktop app",
     summary: "An offline password manager with an encrypted vault. A college project built by a team of three.",
     status: "Open source",
@@ -140,7 +143,8 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "urban-mobility",
-    name: ["Urban ", "Mobility"],
+    wide: true,
+    name: "Urban Mobility",
     kind: "Data analysis",
     summary: "What two years of bike-sharing data say about when and how people ride.",
     status: "Open source",

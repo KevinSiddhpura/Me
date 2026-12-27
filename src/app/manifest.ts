@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Apps, websites and tools built by Kevin Siddhpura.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f2f1ee",
-    theme_color: "#f2f1ee",
+    background_color: "#eef1ed",
+    theme_color: "#eef1ed",
     icons: [
       {
         src: "/icon.svg",

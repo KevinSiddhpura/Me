@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { PROJECTS } from "@/lib/content";
 
-export const alt = "Kevin Siddhpura. Things that actually work.";
+export const alt = "Kevin Siddhpura. I build things that actually work.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -16,8 +16,8 @@ export default function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          backgroundColor: "#f2f1ee",
-          color: "#101014",
+          backgroundColor: "#eef1ed",
+          color: "#10170f",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", position: "relative" }}>
@@ -27,7 +27,7 @@ export default function OpengraphImage() {
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 120, letterSpacing: -5, lineHeight: 1, display: "flex" }}>Kevin Siddhpura</div>
-          <div style={{ fontSize: 38, marginTop: 28, display: "flex" }}>Things that actually work.</div>
+          <div style={{ fontSize: 38, marginTop: 28, display: "flex" }}>I build things that actually work.</div>
         </div>
       </div>
     ),

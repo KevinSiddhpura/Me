@@ -1,0 +1,95 @@
+/** A wheel the belt runs around. `turn` is 1 for clockwise, -1 for counter-clockwise. */
+export type Wheel = { x: number; y: number; r: number; turn: 1 | -1 };
+
+/**
+ * The SVG path of a closed belt that visits the wheels in order. Each straight
+ * run is the common tangent of two neighbours: outer when both turn the same
+ * way, crossing between them when they don't.
+ */
+export function beltPath(wheels: Wheel[]): string {
+  const n = wheels.length;
+  // Angle of the tangent's normal between wheel i and the next one.
+  const normals = wheels.map((a, i) => {
+    const b = wheels[(i + 1) % n];
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const c = (a.turn * a.r - b.turn * b.r) / Math.hypot(dx, dy);
+    return Math.atan2(dy, dx) - Math.acos(Math.min(1, Math.max(-1, c)));
+  });
+  const touch = (w: Wheel, normal: number) => ({
+    x: w.x + w.turn * w.r * Math.cos(normal),
+    y: w.y + w.turn * w.r * Math.sin(normal),
+  });
+
+  let d = "";
+  for (let i = 0; i < n; i++) {
+    const w = wheels[i];
+    const into = normals[(i - 1 + n) % n];
+    const out = normals[i];
+    const start = touch(w, into);
+    const end = touch(w, out);
+    const full = Math.PI * 2;
+    const sweep = (((out - into) * w.turn) % full + full) % full;
+    d += `${i ? "L" : "M"}${start.x.toFixed(2)} ${start.y.toFixed(2)}`;
+    d += `A${w.r} ${w.r} 0 ${sweep > Math.PI ? 1 : 0} ${w.turn === 1 ? 1 : 0} ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
+  }
+  return d + "Z";
+}
+
+/**
+ * Wheel positions for a hero of the given size. On a phone the machine sits
+ * above the text; on wider screens the belt runs all the way around it.
+ */
+export function layoutWheels(width: number, height: number): { wheels: Wheel[]; tile: number } {
+  const wheel = (x: number, y: number, r: number, turn: 1 | -1 = 1): Wheel => ({ x: x * width, y: y * height, r, turn });
+  if (width < 900) {
+    const u = Math.min(width * 0.16, height * 0.2);
+    return {
+      tile: Math.round(Math.min(72, width * 0.145)),
+      wheels: [
+        wheel(0.27, 0.4, u * 1.1),
+        wheel(0.53, 0.3, u * 0.45, -1),
+        wheel(0.77, 0.36, u * 0.8),
+        wheel(0.78, 0.78, u * 0.7),
+        wheel(0.45, 0.66, u * 0.45, -1),
+        wheel(0.2, 0.83, u * 0.5),
+      ],
+    };
+  }
+  const u = Math.min(width * 0.07, height * 0.12);
+  const topLeft = wheel(0.125, 0.23, u * 1.05);
+  const top = wheel(0.5, 0.14, u * 0.5);
+  const topRight = wheel(0.87, 0.25, u * 1.25);
+  const bottomRight = wheel(0.875, 0.8, u * 0.8);
+  const bottom = wheel(0.38, 0.86, u * 0.5);
+  const bottomLeft = wheel(0.13, 0.77, u * 1.1);
+  return {
+    tile: Math.round(Math.min(88, width * 0.06)),
+    wheels: [
+      topLeft,
+      idler(topLeft, top, u * 0.36),
+      top,
+      idler(top, topRight, u * 0.32),
+      topRight,
+      idler(topRight, bottomRight, u * 0.4),
+      bottomRight,
+      idler(bottomRight, bottom, u * 0.36),
+      bottom,
+      bottomLeft,
+      idler(bottomLeft, topLeft, u * 0.34),
+    ],
+  };
+}
+
+/**
+ * A small wheel halfway between two others that presses the belt inward from
+ * outside. Placed from the belt's own line, so the belt never loops around it.
+ */
+function idler(a: Wheel, b: Wheel, r: number): Wheel {
+  const length = Math.hypot(b.x - a.x, b.y - a.y);
+  // The side of a clockwise belt that faces away from the wheels.
+  const nx = (b.y - a.y) / length;
+  const ny = -(b.x - a.x) / length;
+  const out = (a.r + b.r) / 2 + r - 12;
+  return { x: (a.x + b.x) / 2 + nx * out, y: (a.y + b.y) / 2 + ny * out, r, turn: -1 };
+}

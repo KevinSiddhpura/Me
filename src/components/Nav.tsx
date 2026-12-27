@@ -84,7 +84,7 @@ export default function Nav() {
         >
           {open ? <Close /> : <Menu />}
         </button>
-        <a className="nav-cta wide-only" href={`mailto:${EMAIL}`}>
+        <a className="button nav-cta wide-only" href={`mailto:${EMAIL}`}>
           Email me
         </a>
       </div>

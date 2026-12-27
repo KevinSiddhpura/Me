@@ -20,7 +20,7 @@ export default function CopyEmail() {
   };
 
   return (
-    <button type="button" className="button ghost" onClick={copy}>
+    <button type="button" className="button contact-copy" onClick={copy}>
       <span aria-live="polite">{copied ? "Copied" : "Copy address"}</span>
     </button>
   );
