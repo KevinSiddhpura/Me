@@ -58,7 +58,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "sk-erp",
-    name: "S.K. ERP",
+    name: "S.K.I ERP",
     kind: "Client work",
     summary: "Replaced a manufacturer's spreadsheets for stock, orders and GST invoices. The team uses it daily.",
     status: "In daily use",
@@ -67,14 +67,14 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "sk-industries",
-    name: "S.K. Industries",
+    name: "S.K.Industries",
     kind: "Client work",
     summary: "Company site and product catalogue for a maker of pipe machinery, with an admin panel.",
     status: "Live",
     tags: ["Website", "Admin panel"],
     color: "#f5a71b",
-    link: { label: "Visit S.K. Industries", href: "https://skindustry.in/" },
-    image: { src: "/work/ski.webp", alt: "The S.K. Industries home page" },
+    link: { label: "Visit S.K.Industries", href: "https://skindustry.in/" },
+    image: { src: "/work/ski.webp", alt: "The S.K.Industries home page" },
   },
   {
     id: "oxygen-classes",

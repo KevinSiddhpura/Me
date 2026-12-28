@@ -39,11 +39,6 @@ export const Mail = ({ size }: Props) => (
     <path d="M3 5h18v14H3zM3 6l9 7 9-7" />
   </svg>
 );
-export const Grid = ({ size }: Props) => (
-  <svg {...line(size)}>
-    <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
-  </svg>
-);
 export const Arrow = ({ size }: Props) => (
   <svg {...line(size)}>
     <path d="M7 17 17 7M8 7h9v9" />
