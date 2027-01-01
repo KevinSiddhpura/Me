@@ -128,13 +128,17 @@ export const PROJECTS: Project[] = [
   {
     id: "devdrop",
     wide: true,
-    name: "devdrop",
-    kind: "File server",
-    summary: "A file server you host yourself. Streams uploads straight to disk and works with ShareX.",
-    status: "Open source",
-    tags: ["Node.js", "Express"],
+    name: "DevDrop",
+    kind: "File manager",
+    summary: "A free Windows app for Google Drive, OneDrive and your own servers. Edit documents, capture your screen and share files behind a password.",
+    status: "In testing",
+    tags: ["Open source", "Electron", "React"],
     color: "#ec3f96",
-    link: { label: "View devdrop", href: "https://github.com/KevinSiddhpura/devdrop" },
+    link: { label: "Visit DevDrop", href: "https://devdrop.kevinsidd.dev/" },
+    image: {
+      src: "/work/devdrop.webp",
+      alt: "The DevDrop home page, with a server, Google Drive and OneDrive side by side",
+    },
   },
   {
     id: "rollcall",

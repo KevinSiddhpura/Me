@@ -5,12 +5,6 @@ import ProjectArt from "./ProjectArt";
 
 // Projects without a screen of their own show what using them looks like.
 const CODE: Partial<Record<Project["id"], string>> = {
-  devdrop: `$ curl -X POST your-domain.com/upload \\
-    -H "Authorization: Bearer ···" \\
-    -H "x-filename: photo.png" \\
-    --data-binary @photo.png
-
-{ "url": "your-domain.com/files/photo.png" }`,
   djs14: `new Command({
   name: "ping",
   category: "General",
