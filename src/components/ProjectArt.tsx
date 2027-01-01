@@ -34,6 +34,16 @@ const ART: Record<ProjectId, React.ReactNode> = {
       <path d="M46 24l3-1.500M47.500 28l3-.8M48 32.500h3.500M47.500 37l3 .8" strokeWidth="1.500" />
     </>
   ),
+  "bhojani-prachi": (
+    <>
+      <path d="M22 48l-5 10M42 48l5 10M32 48v7" />
+      <rect x="9" y="9" width="46" height="39" rx="2" fill={CREAM} />
+      <path d="M15 20c7-7 13-4 11 3s-9 12-3 15 9-6 15-8" strokeWidth="3.500" />
+      <path d="M38 30l3-6 5 4z" fill={INK} />
+      <path d="M43.500 26 57 9" strokeWidth="5" />
+      <path d="M44 42h6M47 38.500h3" strokeWidth="1.500" />
+    </>
+  ),
   "oxygen-classes": (
     <>
       <path d="M17 30v13c0 4 7 8 15 8s15-4 15-8V30" fill={CREAM} />

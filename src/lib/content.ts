@@ -21,6 +21,7 @@ export type ProjectId =
   | "mongoman"
   | "sk-erp"
   | "sk-industries"
+  | "bhojani-prachi"
   | "oxygen-classes"
   | "ncc-attendance"
   | "djs14"
@@ -75,6 +76,21 @@ export const PROJECTS: Project[] = [
     color: "#f5a71b",
     link: { label: "Visit S.K.Industries", href: "https://skindustry.in/" },
     image: { src: "/work/ski.webp", alt: "The S.K.Industries home page" },
+  },
+  {
+    id: "bhojani-prachi",
+    wide: true,
+    name: "Bhojani Prachi",
+    kind: "Client work",
+    summary: "A portfolio site for an artist. One inked line runs through the pages, past the paintings and exhibitions.",
+    status: "In progress",
+    tags: ["Website", "Astro"],
+    color: "#f4dc3c",
+    link: { label: "See the new site", href: "https://bhojaniprachi.kevinsidd.dev/" },
+    image: {
+      src: "/work/bhojani-prachi.webp",
+      alt: "The Bhojani Prachi home page, with an inked line running from the logo to a photo of the artist painting",
+    },
   },
   {
     id: "oxygen-classes",
