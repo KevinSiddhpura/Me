@@ -11,6 +11,7 @@
   --accent: #0b7a45;
   --on-accent: #fff;
   --band: #0c3b25;
+  --iron: #10170f;
   --margin: 80px;
   --nav: 56px;
   --out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -27,6 +28,7 @@
   --accent: #46d98b;
   --on-accent: #06180e;
   --band: #0a2b1b;
+  --iron: #46524a;
   color-scheme: dark;
 }
 
@@ -307,6 +309,105 @@ button {
   stroke: none;
 }
 
+/* The wheel the motor turns */
+.wheel-driven {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+
+.motor {
+  stroke: var(--iron);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  animation: pop 700ms var(--out) 250ms both;
+}
+
+.motor-dark {
+  fill: var(--iron);
+}
+
+.motor-body {
+  fill: var(--accent);
+  transition: fill 400ms;
+}
+
+.motor-fins {
+  fill: none;
+  stroke-width: 9;
+  stroke-dasharray: 0.35 0.65;
+}
+
+.motor-plate {
+  fill: #f6f0e2;
+}
+
+.motor-bolt {
+  fill: #f2b81f;
+  stroke-width: 2;
+  transition: fill 400ms;
+}
+
+.cable,
+.cable-current {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+/* Dashes that run from the switch to the motor while it is on. */
+.cable-current {
+  stroke: #f2b81f;
+  stroke-width: 2;
+  stroke-dasharray: 5 9;
+  animation: current 700ms linear infinite;
+}
+
+.belt[data-power="off"] .cable-current {
+  display: none;
+}
+
+.belt[data-power="off"] :is(.motor-body, .motor-bolt) {
+  fill: var(--line-strong);
+}
+
+@keyframes current {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+
+.switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  background: var(--accent);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  transition: background 200ms;
+}
+
+.switch::after {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  background: #f6f0e2;
+  border-radius: 50%;
+  translate: 20px;
+  transition: translate 250ms var(--out);
+  content: "";
+}
+
+.belt[data-power="off"] .switch {
+  background: var(--line-strong);
+}
+
+.belt[data-power="off"] .switch::after {
+  translate: 0;
+}
+
 .belt-tile {
   position: absolute;
   top: 0;
@@ -360,6 +461,9 @@ button {
 }
 
 .belt-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   position: absolute;
   bottom: 10px;
   left: 24px;
@@ -875,13 +979,12 @@ button {
   }
   .belt {
     position: relative;
-    height: clamp(270px, 54vw, 480px);
+    height: clamp(290px, 54vw, 480px);
   }
   .belt-toggle {
     top: 0;
-    right: 24px;
     bottom: auto;
-    left: auto;
+    left: 20px;
   }
   .hero-text {
     width: 100%;

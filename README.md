@@ -13,10 +13,10 @@ I'm a Computer Engineering student in Rajkot, India. I build apps, websites and 
 
 ## What's in it
 
-- **The belt.** The home page is a small machine: a belt carries a tile for each project around a set of wheels. It speeds up as you scroll, and you can pull it by hand or stop it.
+- **The belt.** The home page is a small machine: a belt carries a tile for each project around a set of wheels. An electric motor drives it, with a switch to turn it off. It speeds up as you scroll, and you can pull it by hand in any direction.
 - **Projects.** A grid of cards with screenshots, status and links.
 - **Light and dark themes.** The site follows your device until you switch.
-- **Reduced motion.** If your device asks for less motion, the belt starts out stopped and smooth scrolling is off.
+- **Reduced motion.** If your device asks for less motion, the motor starts out off and smooth scrolling is off.
 
 ## Built with
 

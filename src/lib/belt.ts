@@ -6,6 +6,8 @@ export type Belt = {
   length: number;
   /** The point `s` px along the belt, and the direction it runs there. Takes 0 to `length`. */
   at: (s: number) => { x: number; y: number; angle: number };
+  /** How far along the belt the point closest to x, y is. */
+  nearest: (x: number, y: number) => number;
 };
 
 /**
@@ -66,19 +68,31 @@ export function makeBelt(wheels: Wheel[]): Belt {
     while (i > 0 && parts[i].from > s) i--;
     return parts[i].at(s - parts[i].from);
   };
-  return { path: d + "Z", length, at };
+  const nearest = (x: number, y: number) => {
+    let best = 0;
+    let least = Infinity;
+    for (let s = 0; s < length; s += 4) {
+      const p = at(s);
+      const gap = Math.hypot(p.x - x, p.y - y);
+      if (gap < least) [best, least] = [s, gap];
+    }
+    return best;
+  };
+  return { path: d + "Z", length, at, nearest };
 }
 
 /**
  * Wheel positions for a hero of the given size. On a phone the machine sits
- * above the text; on wider screens the belt runs all the way around it.
+ * above the text; on wider screens the belt runs all the way around it. `drive`
+ * is the wheel the motor turns.
  */
-export function layoutWheels(width: number, height: number): { wheels: Wheel[]; tile: number } {
+export function layoutWheels(width: number, height: number): { wheels: Wheel[]; tile: number; drive: number } {
   const wheel = (x: number, y: number, r: number, turn: 1 | -1 = 1): Wheel => ({ x: x * width, y: y * height, r, turn });
   if (width < 900) {
     const u = Math.min(width * 0.16, height * 0.2);
     return {
       tile: Math.round(Math.min(72, width * 0.135)),
+      drive: 0,
       wheels: [
         wheel(0.27, 0.4, u * 1.1),
         wheel(0.53, 0.3, u * 0.45, -1),
@@ -98,6 +112,7 @@ export function layoutWheels(width: number, height: number): { wheels: Wheel[]; 
   const bottomLeft = wheel(0.13, 0.77, u * 1.1);
   return {
     tile: Math.round(Math.min(88, width * 0.06)),
+    drive: 9,
     wheels: [
       topLeft,
       idler(topLeft, top, u * 0.36),
