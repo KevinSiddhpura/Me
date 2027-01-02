@@ -75,7 +75,7 @@ export default function Belt() {
     const measure = () => {
       const { width, height, left, top } = el.getBoundingClientRect();
       if (!width || !height) return;
-      const { wheels, tile, drive } = layoutWheels(width, height);
+      const { wheels, tile, drive } = layoutWheels(width, height, PROJECTS.length);
       const motor = wheels[drive];
       const plug = socket.current!.getBoundingClientRect();
       const cable = cablePath(motor, plug.left - left + plug.width / 2, plug.top - top + plug.height / 2);
@@ -222,6 +222,18 @@ export default function Belt() {
     return () => el.removeEventListener("touchmove", keepPage);
   }, []);
 
+  // On a phone part of the belt is off the screen. A tile focused there is
+  // carried to the middle of the top run.
+  const bringIntoView = (i: number) => {
+    hovered.current = true;
+    if (!machine) return;
+    const { belt, width } = machine;
+    const now = travel.current + (belt.length * i) / PROJECTS.length;
+    const { x } = belt.at(((now % belt.length) + belt.length) % belt.length);
+    if (x >= 0 && x <= width) return;
+    pull.current += belt.nearest(width / 2, 0) - (((now % belt.length) + belt.length) % belt.length);
+  };
+
   const toggle = () => {
     running.current = stopped;
     extra.current = 0;
@@ -285,7 +297,7 @@ export default function Belt() {
               }}
               onMouseEnter={() => (hovered.current = true)}
               onMouseLeave={() => (hovered.current = false)}
-              onFocus={() => (hovered.current = true)}
+              onFocus={() => bringIntoView(i)}
               onBlur={() => (hovered.current = false)}
             >
               <span

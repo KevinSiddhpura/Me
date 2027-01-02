@@ -86,8 +86,25 @@ export function makeBelt(wheels: Wheel[]): Belt {
  * above the text; on wider screens the belt runs all the way around it. `drive`
  * is the wheel the motor turns.
  */
-export function layoutWheels(width: number, height: number): { wheels: Wheel[]; tile: number; drive: number } {
+export function layoutWheels(width: number, height: number, tiles: number): { wheels: Wheel[]; tile: number; drive: number } {
   const wheel = (x: number, y: number, r: number, turn: 1 | -1 = 1): Wheel => ({ x: x * width, y: y * height, r, turn });
+  if (width < 760) {
+    // Too narrow to show every tile without crowding. The belt runs off the
+    // right edge instead, as long as it takes to keep the tiles well apart.
+    const gap = Math.min(190, Math.max(110, width * 0.33));
+    const tile = Math.round(Math.min(72, width * 0.135));
+    const motor = wheel(0, 0.54, height * 0.275);
+    motor.x = Math.max(width * 0.27, motor.r + tile * 0.6);
+    const far = wheel(0, 0.54, height * 0.25);
+    far.x = Math.max(width + far.r + gap / 2, motor.x + (tiles * gap - Math.PI * (motor.r + far.r)) / 2);
+    const support = wheel(0.76, 0, height * 0.11);
+    support.y = motor.y - motor.r + support.r - 10;
+    return {
+      tile,
+      drive: 0,
+      wheels: [motor, support, far, idler(far, motor, height * 0.07, (motor.x + far.x) / 2 - width * 0.62)],
+    };
+  }
   if (width < 900) {
     const u = Math.min(width * 0.16, height * 0.2);
     return {
@@ -130,14 +147,20 @@ export function layoutWheels(width: number, height: number): { wheels: Wheel[]; 
 }
 
 /**
- * A small wheel halfway between two others that presses the belt inward from
- * outside. Placed from the belt's own line, so the belt never loops around it.
+ * A small wheel that presses the belt inward from outside, halfway between two
+ * others or `shift` px further on. Placed from the belt's own line, so the belt
+ * never loops around it.
  */
-function idler(a: Wheel, b: Wheel, r: number): Wheel {
+function idler(a: Wheel, b: Wheel, r: number, shift = 0): Wheel {
   const length = Math.hypot(b.x - a.x, b.y - a.y);
   // The side of a clockwise belt that faces away from the wheels.
   const nx = (b.y - a.y) / length;
   const ny = -(b.x - a.x) / length;
   const out = (a.r + b.r) / 2 + r - 12;
-  return { x: (a.x + b.x) / 2 + nx * out, y: (a.y + b.y) / 2 + ny * out, r, turn: -1 };
+  return {
+    x: (a.x + b.x) / 2 + nx * out + ((b.x - a.x) / length) * shift,
+    y: (a.y + b.y) / 2 + ny * out + ((b.y - a.y) / length) * shift,
+    r,
+    turn: -1,
+  };
 }
